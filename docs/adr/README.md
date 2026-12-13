@@ -33,6 +33,12 @@ chosen.
 | [0020](0020-a-note-is-withdrawn-not-deleted.md) | A note is withdrawn, not deleted | 2026-10-11 | Accepted |
 | [0021](0021-the-stack-calls-the-gpu-machine.md) | The stack calls the GPU machine; the GPU machine keeps no state | 2026-10-24 | Accepted |
 | [0022](0022-compose-on-podman.md) | Podman runs the compose files; the GPU machine is woken by hand | 2026-10-24 | Accepted |
+| [0023](0023-model-servers-are-openai-compatible-endpoints.md) | Model servers are OpenAI-compatible endpoints; loading is the server's concern | 2026-11-01 | Accepted |
+| [0024](0024-fine-grained-permissions-for-people.md) | People get permissions per area, from a role with per-person switches | 2026-11-01 | Accepted |
+| [0025](0025-python-3-14-node-26-and-alpine-where-it-works.md) | Python 3.14, Node 26, and Alpine wherever the dependencies allow it | 2026-11-01 | Accepted |
+| [0026](0026-strata-for-local-synthesis.md) | Strata is the recommended local model for synthesis, held to the answer's schema | 2026-11-02 | Accepted |
+| [0027](0027-a-wrong-match-is-split-off-by-a-person.md) | A match graded wrong can be split off by a person, without moving its relations | 2026-11-07 | Accepted |
+| [0028](0028-a-brief-researches-a-question-until-a-date.md) | A brief researches a new question until a date, then drafts on a local model | 2026-12-13 | Accepted |
 
 ## Template
 

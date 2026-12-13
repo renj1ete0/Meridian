@@ -3065,10 +3065,36 @@ deploy runbook whose first two commands could not work (`B-17`).
       half-life; peer-reviewed and undated sources never count. See docs/features/gaps.md#stale
 - [ ] `P7-07` Enrichment queue: figure VLM, quality-tier OCR, chart OCR — user-triggered
 - [ ] `P7-08` Reprocessing, downgrade guard, old-vs-new disagreement logging
-- [ ] `P7-09` Report generation with coverage pre-flight (spec §11.13)
+- [ ] `P7-09` Report generation with coverage pre-flight (spec §11.13) — the brief (`B-275`–`B-278`,
+      ADR 0028) builds it for a new question first; the saved-view, coverage-cell, contested and
+      path scopes reuse the same job afterwards
 - [x] `P7-10` Edge precision sampling and entity resolution audit as routine
 
 ---
+
+## Briefs: research a question until a date (ADR 0028, 2026-12-13)
+
+The operator types a question, picks a date; the crawl leans toward it until then, and a
+draft with citations and a coverage note arrives on the date. Mocks:
+`docs/design/ReportResearch.dc.html` (form), `ReportJob.dc.html` (Researching state),
+`SynthesisPanel.dc.html` (Ask's "Research further"), `ReportOutput.dc.html` (the draft).
+
+- [ ] `B-275` ⚑ human **Approve the brief mocks** — the four artboards above. Build nothing
+      on the screens until the operator has looked at them.
+- [ ] `B-276` **Brief backend: create and pre-flight.** A `briefs` table (question, topic,
+      deadline, state, coverage snapshot, draft). `POST` makes a topic from the question with
+      seed queries and a boost ending on the deadline (reuse `gaps.seed_query`,
+      `gaps.boost_topic`); a pre-flight route returns matching passages above the vector floor,
+      sources by tier, newest per tier with `gaps.staleness`, and overlapping topics by
+      prototype similarity. Progress (sources then and now, per tier) from the topic's labels.
+- [ ] `B-277` **Brief drafting on the date.** The orchestrator's wake checks for due briefs:
+      topic to maintenance, then a draft through the `drafting` route (Strata) using Ask's
+      retrieve, frame and citation check with a wider retrieval; the coverage snapshot goes in
+      the prompt and at the top of the draft. Deferred while the GPU machine is away; a bell
+      notice when ready or waiting. Draft now, extend and stop.
+- [ ] `B-278` **Brief screens** — a Briefs page in Explore (form, cards, the draft as in
+      `ReportOutput`), Ask's "Research further" prefilling the form, Markdown export. Screenshot
+      against the mocks. An MCP tool to start and read a brief after that.
 
 ## Backlog — unscheduled
 

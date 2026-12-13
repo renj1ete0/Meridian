@@ -1,0 +1,139 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@300;400;500;600;700&family=IBM+Plex+Mono:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap">
+  <style>
+    body { margin: 0; font-family: 'Archivo', 'Helvetica Neue', Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+    a { color: #49D0DA; } a:hover { color: #8CE0E8; }
+    .m { font-family: 'IBM Plex Mono', ui-monospace, Menlo, monospace; }
+    .lbl { font-family: 'IBM Plex Mono', ui-monospace, Menlo, monospace; font-size: 9px; font-weight: 500; letter-spacing: 0.15em; text-transform: uppercase; color: #7C8AAB; }
+    .sec { font-size: 16px; font-weight: 600; letter-spacing: -0.004em; color: #E6EBF5; }
+    .num { font-family: 'IBM Plex Mono', ui-monospace, Menlo, monospace; font-size: 11px; color: #7C8AAB; border: 1px solid #2A3654; width: 22px; height: 22px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .card { background: #151E33; border: 1px solid #2A3654; }
+    .th { font-family: 'IBM Plex Mono', ui-monospace, Menlo, monospace; font-size: 8.5px; font-weight: 500; letter-spacing: 0.15em; text-transform: uppercase; color: #7C8AAB; }
+    .tdm { font-family: 'IBM Plex Mono', ui-monospace, Menlo, monospace; font-size: 11px; color: #C3CCE0; font-variant-numeric: tabular-nums; }
+    .seg { font-size: 12.5px; color: #7C8AAB; padding: 8px 14px; border-right: 1px solid #2A3654; }
+    .segon { font-size: 12.5px; color: #E6EBF5; background: #1E2942; padding: 8px 14px; border-right: 1px solid #2A3654; }
+    .btn { font-size: 12.5px; color: #C3CCE0; background: #1E2942; border: 1px solid #3E4D71; padding: 9px 14px; }
+    .btnp { font-size: 12.5px; color: #04222A; background: #49D0DA; border: 1px solid #49D0DA; padding: 9px 14px; font-weight: 500; }
+    .chip { font-family: 'IBM Plex Mono', ui-monospace, Menlo, monospace; font-size: 10.5px; color: #C3CCE0; border: 1px solid #2A3654; background: #1A2338; padding: 4px 8px; }
+    .dag { font-family: 'IBM Plex Mono', ui-monospace, Menlo, monospace; font-size: 0.72em; vertical-align: super; line-height: 0; color: #E6B061; }
+  </style>
+</helmet>
+<div style="width: 1440px; height: 1110px; overflow: hidden; background: #0D1424; box-sizing: border-box; display: flex; flex-direction: column;">
+
+  <div style="height: 54px; flex-shrink: 0; border-bottom: 1px solid #2A3654; background: rgba(21,30,51,0.90); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); display: flex; align-items: center; gap: 20px; padding: 0 18px;">
+    <div style="display: flex; align-items: center; gap: 9px;">
+      <svg viewBox="0 0 100 100" width="22" height="22" fill="none" style="display: block;">
+        <circle cx="50" cy="50" r="38" stroke="#E6EBF5" stroke-width="3.6"></circle>
+        <ellipse cx="50" cy="50" rx="17" ry="38" stroke="#E6EBF5" stroke-width="3.6"></ellipse>
+        <circle cx="50" cy="88" r="5" fill="#E6EBF5"></circle>
+        <circle cx="50" cy="50" r="6" fill="#E6EBF5"></circle>
+        <circle cx="50" cy="12" r="7" fill="#49D0DA"></circle>
+      </svg>
+      <span style="font-size: 15px; font-weight: 500; letter-spacing: -0.004em; color: #E6EBF5;">Meridian</span>
+    </div>
+    <div style="width: 1px; height: 22px; background: #2A3654;"></div>
+    <span style="font-size: 12.5px; color: #C3CCE0;">Explore</span>
+    <span class="m" style="font-size: 10.5px; color: #48587A;">&rsaquo;</span>
+    <span style="font-size: 12.5px; color: #E6EBF5;">New brief</span>
+    <div style="margin-left: auto; display: flex; align-items: center; gap: 10px;">
+      <span class="m" style="display: flex; align-items: center; gap: 7px; font-size: 10.5px; color: #9BA8C4; border: 1px solid #2A3654; padding: 5px 10px;"><span style="width: 6px; height: 6px; border-radius: 50%; background: #49D0DA; display: block;"></span>queue 412 · fetch 96% · 07:14</span>
+      <div style="width: 1px; height: 20px; background: #2A3654;"></div>
+      <span style="position: relative; display: flex; padding: 4px;">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" style="display: block;"><path d="M7 10.6 a5 5 0 0 1 10 0 v4 l2 3 H5 l2 -3 z" stroke="#C3CCE0" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path><path d="M9.9 20.6 a2.3 2.3 0 0 0 4.2 0" stroke="#C3CCE0" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+        <span class="m" style="position: absolute; top: -2px; right: -4px; min-width: 15px; height: 15px; background: #49D0DA; color: #04222A; font-size: 9px; font-weight: 600; display: flex; align-items: center; justify-content: center; padding: 0 3px;">3</span>
+      </span>
+      <span style="display: flex; padding: 4px;">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" style="display: block;"><path d="M3.4 8.6 H20.6 M3.4 15.4 H20.6" stroke="#C3CCE0" stroke-width="1.6" stroke-linecap="round"></path><rect x="8" y="6.4" width="3.6" height="4.4" rx="1" fill="#C3CCE0"></rect><rect x="13.8" y="13.2" width="3.6" height="4.4" rx="1" fill="#C3CCE0"></rect></svg>
+      </span>
+    </div>
+  </div>
+
+  <div style="flex-grow: 1; display: flex; justify-content: center; padding: 30px 0 0; min-height: 0;">
+    <div style="width: 900px; display: flex; flex-direction: column; gap: 20px;">
+      <div style="display: flex; flex-direction: column; gap: 7px;">
+        <div style="font-size: 27px; font-weight: 600; letter-spacing: -0.01em; color: #E6EBF5;">New brief</div>
+        <div style="font-size: 13.5px; line-height: 1.55; color: #9BA8C4; max-width: 78ch;">Give it a question and a date. Until then the crawl leans toward the question; on the date it drafts from what the corpus holds, and says where the evidence is still thin.</div>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 12px;">
+        <div style="display: flex; align-items: center; gap: 12px;"><span class="num">1</span><span class="sec">Scope</span><span class="m" style="margin-left: auto; font-size: 10.5px; color: #7C8AAB;">a question nothing covers yet</span></div>
+        <div style="display: flex; border: 1px solid #2A3654; align-self: flex-start;">
+          <span class="segon">New question</span>
+          <span class="seg">Saved view</span>
+          <span class="seg">Coverage cell</span>
+          <span class="seg">Contested list</span>
+          <span class="seg" style="border-right: none;">Path result</span>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 8px;">
+          <span class="lbl">Question</span>
+          <div class="card" style="padding: 14px 16px; font-size: 13.5px; line-height: 1.6; color: #E6EBF5; border-color: #3E4D71;">Does shade provision change how far elderly residents will walk to a transit stop, and is the evidence strong enough to carry a recommendation for Singapore?</div>
+        </div>
+      </div>
+      <div style="height: 1px; background: #202B45;"></div>
+      <div style="display: flex; flex-direction: column; gap: 12px;">
+        <div style="display: flex; align-items: center; gap: 12px;"><span class="num">2</span><span class="sec">What is already here</span><span class="m" style="margin-left: auto; font-size: 10.5px; color: #7C8AAB;">searched just now, before anything is crawled</span></div>
+        <div class="card" style="padding: 16px 18px; display: flex; gap: 30px;">
+          <div style="display: flex; flex-direction: column; gap: 6px;"><span class="lbl">Passages</span><span class="m" style="font-size: 18px; color: #E6EBF5; font-variant-numeric: tabular-nums;">38</span><span class="m" style="font-size: 10px; color: #7C8AAB;">above the search floor</span></div>
+          <div style="width: 1px; background: #202B45;"></div>
+          <div style="display: flex; flex-direction: column; gap: 6px;"><span class="lbl">Sources</span><span class="m" style="font-size: 18px; color: #E6EBF5; font-variant-numeric: tabular-nums;">14</span></div>
+          <div style="width: 1px; background: #202B45;"></div>
+          <div style="display: flex; flex-direction: column; gap: 6px;"><span class="lbl">By kind</span><span class="tdm" style="padding-top: 4px;">peer 2 · gov 3 · inst 4 · press 5</span></div>
+          <div style="width: 1px; background: #202B45;"></div>
+          <div style="display: flex; flex-direction: column; gap: 6px;"><span class="lbl">Newest press</span><span class="m" style="font-size: 18px; color: #E6B061; font-variant-numeric: tabular-nums;">2024-02</span><span class="m" style="font-size: 10px; color: #7C8AAB;">past its 1-year half-life</span></div>
+        </div>
+        <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+          <span class="lbl" style="margin-right: 4px;">Overlaps</span>
+          <span class="chip">walkability · 0.71</span><span class="chip">transit access · 0.64</span><span class="chip">urban heat · 0.52</span>
+          <span class="m" style="margin-left: auto; font-size: 10.5px; color: #7C8AAB;">their sources count toward the brief</span>
+        </div>
+      </div>
+      <div style="height: 1px; background: #202B45;"></div>
+      <div style="display: flex; flex-direction: column; gap: 12px;">
+        <div style="display: flex; align-items: center; gap: 12px;"><span class="num">3</span><span class="sec">Research until</span><span class="m" style="margin-left: auto; font-size: 10.5px; color: #7C8AAB;">the crawl leans toward it until then</span></div>
+        <div style="display: flex; gap: 14px; align-items: center;">
+          <div style="display: flex; border: 1px solid #2A3654;">
+            <span class="seg">3 days</span>
+            <span class="segon">1 week</span>
+            <span class="seg">2 weeks</span>
+            <span class="seg" style="border-right: none;">Pick a date</span>
+          </div>
+          <span class="m" style="font-size: 11.5px; color: #E6EBF5;">Sun 20 Dec, 09:00</span>
+          <span class="m" style="margin-left: auto; font-size: 10.5px; color: #7C8AAB;">at today&rsquo;s embedding pace, ~60k passages a day</span>
+        </div>
+        <div class="card" style="display: flex; flex-direction: column;">
+          <div style="display: flex; gap: 14px; padding: 11px 18px; border-bottom: 1px solid #1A2338; align-items: baseline;"><span class="th" style="width: 120px; flex-shrink: 0;">New topic</span><span style="font-size: 12.5px; color: #C3CCE0; flex-grow: 1;">shade-elderly-walking-distance</span><span class="m" style="font-size: 11px; color: #49D0DA;">Edit</span></div>
+          <div style="display: flex; gap: 14px; padding: 11px 18px; border-bottom: 1px solid #1A2338; align-items: baseline;"><span class="th" style="width: 120px; flex-shrink: 0;">Searches</span><span class="tdm" style="flex-grow: 1; line-height: 1.6;">shade elderly walking distance transit · sheltered walkway older pedestrians · thermal comfort walk to bus stop · +3</span><span class="m" style="font-size: 11px; color: #49D0DA;">Edit</span></div>
+          <div style="display: flex; gap: 14px; padding: 11px 18px; border-bottom: 1px solid #1A2338; align-items: baseline;"><span class="th" style="width: 120px; flex-shrink: 0;">Boost</span><span class="tdm" style="flex-grow: 1;">&times;2 until the date · about 18% of the crawl</span></div>
+          <div style="display: flex; gap: 14px; padding: 11px 18px; align-items: baseline;"><span class="th" style="width: 120px; flex-shrink: 0;">After</span><span style="font-size: 12.5px; color: #9BA8C4; flex-grow: 1;">The topic moves to maintenance: no more pull on the crawl, still a filter in Find.</span></div>
+        </div>
+      </div>
+      <div style="height: 1px; background: #202B45;"></div>
+      <div style="display: flex; flex-direction: column; gap: 12px; padding-bottom: 24px;">
+        <div style="display: flex; align-items: center; gap: 12px;"><span class="num">4</span><span class="sec">Drafting</span><span class="m" style="margin-left: auto; font-size: 10.5px; color: #7C8AAB;">on the date</span></div>
+        <div class="card" style="padding: 16px 18px; display: flex; gap: 30px; align-items: flex-start;">
+          <div style="display: flex; flex-direction: column; gap: 6px;"><span class="lbl">Model</span><span class="m" style="font-size: 18px; color: #E6EBF5; font-variant-numeric: tabular-nums;">Strata</span><span class="m" style="font-size: 10px; color: #7C8AAB;">local, on the GPU machine</span></div>
+          <div style="width: 1px; background: #202B45;"></div>
+          <div style="display: flex; flex-direction: column; gap: 6px;"><span class="lbl">Cost</span><span class="m" style="font-size: 18px; color: #E6EBF5; font-variant-numeric: tabular-nums;">none</span></div>
+          <div style="width: 1px; background: #202B45;"></div>
+          <div style="display: flex; flex-direction: column; gap: 6px;"><span class="lbl">Wall time</span><span class="m" style="font-size: 18px; color: #E6EBF5; font-variant-numeric: tabular-nums;">~20 min</span></div>
+          <div style="width: 1px; background: #202B45;"></div>
+          <span class="m" style="font-size: 10.5px; line-height: 1.6; color: #7C8AAB;">If the GPU machine is away on the date,<br>the draft waits for it and says so in the bell.</span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 12px;">
+          <span class="m" style="font-size: 10.5px; color: #7C8AAB;">Progress on the Briefs page; the bell and the daily digest when it is ready.</span>
+          <span style="margin-left: auto; display: flex; gap: 8px;"><span class="btn">Cancel</span><span class="btn">Draft now instead</span><span class="btnp">Start brief</span></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+</body>
+</html>

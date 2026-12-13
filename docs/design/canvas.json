@@ -30,13 +30,15 @@
 
     { "file": "ReportScope.dc.html", "x": 0, "y": 7320, "w": 1440, "h": 1060, "title": "21 · Draft — scope & pre-flight" },
     { "file": "ReportOutput.dc.html", "x": 1520, "y": 7320, "w": 1440, "h": 980, "title": "22 · Draft — output" },
-    { "file": "ReportJob.dc.html", "x": 3040, "y": 7320, "w": 560, "h": 620, "title": "23 · Draft — job states" },
+    { "file": "ReportJob.dc.html", "x": 3040, "y": 7320, "w": 560, "h": 790, "title": "23 · Draft — job states" },
 
     { "file": "CorpusGrowth.dc.html", "x": 0, "y": 8540, "w": 1440, "h": 900, "title": "24 · Corpus growth (B-140)" },
     { "file": "AdminAssistantAccess.dc.html", "x": 1520, "y": 8540, "w": 1440, "h": 900, "title": "25 · Admin · Assistant access (B-146)" },
     { "file": "AdminDisplay.dc.html", "x": 3040, "y": 8540, "w": 1440, "h": 900, "title": "26 · Admin · Display (B-145)" },
     { "file": "ExploreTopics.dc.html", "x": 0, "y": 9560, "w": 1440, "h": 900, "title": "27 · Explore, topics (B-238)" },
-    { "file": "WhatsNew.dc.html", "x": 1520, "y": 9560, "w": 1440, "h": 900, "title": "28 · What's new (B-237)" }
+    { "file": "WhatsNew.dc.html", "x": 1520, "y": 9560, "w": 1440, "h": 900, "title": "28 · What's new (B-237)" },
+
+    { "file": "ReportResearch.dc.html", "x": 0, "y": 10580, "w": 1440, "h": 1110, "title": "29 · Brief — a question researched until a date (B-275)" }
   ],
   "annotations": [
     {
