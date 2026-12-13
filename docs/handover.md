@@ -13,6 +13,32 @@ add it here.
 
 ## 0. In flight at the end of 2026-09-24 — read before starting
 
+> **2026-12-13 — `P7-06`, briefs (`B-276`–`B-278`, ADR 0028), `v0.208.1`–`v0.210.0`, pushed, CI
+> green.** A brief is a `reports` row with a topic and a date: starting one adds a topic,
+> boosts it and queues searches; the orchestrator drafts due briefs on every wake
+> (`worker.orchestrate.draft_due_briefs`) through the `drafting` route. Traps:
+> - **A gap evidence key must also be printed by the web.** `web/tests/gaps.test.tsx` reads every
+>   `evidence={...}` key in `gaps.py` and fails if `web/src/lib/gaps.ts` never shows it. `P7-06`
+>   added three and was pushed after the backend suite alone; CI was red for two pushes. Run the
+>   web suite whenever `gaps.py`'s evidence changes.
+> - **A new value longer than a constrained column's longest is a type change too.** `constrained()`
+>   sizes the VARCHAR to the longest value; adding `researching` to `reports.status` needed
+>   `alter_column(type_=String(11))` as well as the new CHECK. The schema-drift test caught it.
+>   `reports.status` now has its own check (`report_status`), no longer `job_status`, which the
+>   enrichment queue still uses.
+> - **Tests that drive `orchestrate.serve` must stub `draft_due_briefs`**, or each loop reaches
+>   for a database (`tests/unit/test_orchestrate.py::drive_serve` does).
+> - **Without an embedder a brief finds almost nothing**: Ask's search wants every content word
+>   of the question in one passage. The coverage note says "words alone" when that happened.
+> - **Each brief's topic re-labels the whole corpus** on the next hourly pass (the label basis
+>   includes every topic). Vectors only, no model, but progress reads zero until it has run.
+> - **`web/src/lib/brief.ts` is Ask's Markdown export (`B-206`); briefs live in `lib/briefs.ts`.**
+> - **Screenshotting a page without the API:** run `vite --port 21199`, then Playwright with
+>   `page.route('**/*', ...)` fulfilling `/api/...` paths from fixtures and
+>   `add_init_script` setting `localStorage['meridian.theme']='dark'` (headless defaults to light).
+> - Nothing has drafted with a real model yet: Strata's agent row needs `drafting` added in Admin →
+>   Agents. Until then a due brief waits and says so once in the bell.
+
 > **2026-11-02 — `P7-05`: a claim is held once per side.** `edges.opposed` is a generated column
 > (stance `opposes`) in `uq_edges_claim`, so a lookup of "the" edge for a subject, relation and
 > object must say which side, or it can find two rows. Never write `opposed`: `revive` skips

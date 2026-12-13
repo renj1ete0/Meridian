@@ -16,10 +16,18 @@ something went wrong.
 - Tasks marked **⚑ human** need a judgment call and should not be delegated to an agent.
 - Add new tasks freely; don't renumber existing ones.
 
-**`v0.177.4`. Phases 0–3 are built; phase 1's checkpoint is not.** 5349 backend tests
-against a real Postgres, 1053 frontend.
+**`v0.210.0`. Phases 0–3 are built; phase 1's checkpoint is not.** 6984 backend tests
+against a real Postgres, 1412 frontend.
 
 ## Resume here (written 2026-09-26, end of session)
+
+> **2026-12-13 — `v0.208.1`–`v0.210.0`, pushed, CI green.** Built: Gaps judges a stale topic by
+> each tier's half-life (`P7-06`); briefs, a question researched until a date then drafted, end
+> to end (`B-276`–`B-278`, ADR 0028; mocks `ReportResearch`, `ReportJob`, `SynthesisPanel`). ADR
+> index filled in for 0023–0028. **Resume with:** the operator looks at the brief screens
+> (`B-275`) and adds `drafting` to the local model's agent row, then a first real draft is read;
+> `B-279` (briefs over MCP; starting one needs a decision). Still waiting on the operator:
+> deploy and the one-off passes (below), `B-163`/`B-205` (paid model), `B-270`.
 
 > **Waiting on the operator, on the live server (2026-11-02).** After deploying v0.206.x
 > (`git pull && docker compose pull && docker compose up -d`; B-266 changed the compose file), run
