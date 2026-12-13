@@ -91,6 +91,19 @@ design-only changes do not require a version bump, but may be listed under Unrel
   searching for more
 
 
+## [0.209.0] — 2026-12-13
+
+### Added
+
+- `B-276`, `B-277`: briefs, a question researched until a date (ADR 0028). Starting one makes a
+  topic from the question, queues its searches and boosts it until the date; the orchestrator
+  then puts the topic in maintenance and drafts through the `drafting` route, opening with a
+  coverage note written from the counts. A model that is away leaves the brief waiting, retried
+  on each wake. Routes under `/api/admin/briefs` (pre-flight, start, draft now, extend, stop)
+  and `/api/explore/briefs`. No screens yet (`B-278`). Drafting needs an agent that declares
+  `drafting` (Admin → Agents). See docs/features/briefs.md.
+  **Deploy:** image only (a migration: `reports` gains the brief's columns).
+
 ## [0.208.1] — 2026-12-13
 
 ### Changed

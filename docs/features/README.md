@@ -40,6 +40,7 @@ the Ask panel.
 | Read | [growth.md](growth.md) | How the corpus grew, day by day, by topic |
 | Read | [whats-new.md](whats-new.md) | What is new since the last visit or in a window, by topic and kind, with new findings |
 | Read | [ask-the-graph.md](ask-the-graph.md) | Questions answered by a model from cited passages |
+| Read | [briefs.md](briefs.md) | A question researched until a date, then drafted with a coverage note |
 | Steer | [steering.md](steering.md) | Topic weights, boosts, automatic proposals, steering from the map |
 | Reason | [synthesis.md](synthesis.md) | The orchestrator, model routing and providers, budgets, prompt framing |
 | Access | [api-and-access.md](api-and-access.md) | Explore and Admin routes, database roles, Cloudflare Access, caching |

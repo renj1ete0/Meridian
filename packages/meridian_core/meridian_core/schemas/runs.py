@@ -10,7 +10,7 @@ import datetime as dt
 from pydantic import BaseModel, ConfigDict, Field
 
 from .common import CreateBase, QualityTier
-from .enums import EnrichmentType, JobStatus, NotificationType, RunStage, RunStatus
+from .enums import EnrichmentType, JobStatus, NotificationType, ReportStatus, RunStage, RunStatus
 
 
 class RunCreate(CreateBase):
@@ -86,8 +86,16 @@ class ReportRead(BaseModel):
     scope: dict | None
     question: str | None
     coverage_snapshot: dict | None
-    status: JobStatus
+    status: ReportStatus
     output_path: str | None
+    topic: str | None
+    research_until: dt.datetime | None
+    requested_by: str | None
+    draft: str | None
+    citations: list | None
+    nodes: list | None
+    input_tokens: int | None
+    output_tokens: int | None
     produced_by: str | None
     model: str | None
     quality_tier: QualityTier | None

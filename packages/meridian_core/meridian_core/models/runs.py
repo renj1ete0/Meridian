@@ -8,7 +8,17 @@ from __future__ import annotations
 
 import datetime as dt
 
-from sqlalchemy import BigInteger, DateTime, Float, Index, Integer, Text, text
+from sqlalchemy import (
+    BigInteger,
+    CheckConstraint,
+    DateTime,
+    Float,
+    ForeignKey,
+    Index,
+    Integer,
+    Text,
+    text,
+)
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -22,6 +32,18 @@ RUN_STAGE = constrained(
 RUN_STATUS = constrained("running", "done", "failed", "deferred", name="run_status")
 
 JOB_STATUS = constrained("pending", "queued", "running", "done", "failed", name="job_status")
+
+#: A report's own states (`B-276`): a job's, plus a brief's research window and its stop.
+REPORT_STATUS = constrained(
+    "pending",
+    "queued",
+    "running",
+    "done",
+    "failed",
+    "researching",
+    "stopped",
+    name="report_status",
+)
 
 ENRICHMENT_TYPE = constrained("figure_vlm", "ocr_quality", "chart_ocr", name="enrichment_item_type")
 
@@ -147,9 +169,23 @@ class Report(Base):
     coverage_snapshot: Mapped[dict | None] = mapped_column(JSONB)
 
     status: Mapped[str] = mapped_column(
-        JOB_STATUS, nullable=False, default="queued", server_default="queued"
+        REPORT_STATUS, nullable=False, default="queued", server_default="queued"
     )
     output_path: Mapped[str | None] = mapped_column(Text)
+
+    #: A brief's (`B-276`, ADR 0028): the topic made from its question, and the date the
+    #: research window ends and drafting is due. Both or neither.
+    topic: Mapped[str | None] = mapped_column(
+        Text, ForeignKey("topic_config.topic", onupdate="CASCADE")
+    )
+    research_until: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True))
+    requested_by: Mapped[str | None] = mapped_column(Text)
+    #: The draft itself, Markdown with ``[n]`` markers, and what each marker cites.
+    draft: Mapped[str | None] = mapped_column(Text)
+    citations: Mapped[list | None] = mapped_column(JSONB)
+    nodes: Mapped[list | None] = mapped_column(JSONB)
+    input_tokens: Mapped[int | None] = mapped_column(Integer)
+    output_tokens: Mapped[int | None] = mapped_column(Integer)
 
     produced_by: Mapped[str | None] = mapped_column(Text)
     model: Mapped[str | None] = mapped_column(Text)
@@ -158,6 +194,11 @@ class Report(Base):
     created_at: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True), index=True)
     completed_at: Mapped[dt.datetime | None] = mapped_column(DateTime(timezone=True))
     error: Mapped[str | None] = mapped_column(Text)
+
+    __table_args__ = (
+        Index("ix_reports_status_research_until", "status", "research_until"),
+        CheckConstraint("(topic IS NULL) = (research_until IS NULL)", name="brief_topic_and_date"),
+    )
 
     def __repr__(self) -> str:  # pragma: no cover - debugging aid
         return f"<Report {self.job_id} {self.status}>"

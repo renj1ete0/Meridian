@@ -3081,13 +3081,13 @@ draft with citations and a coverage note arrives on the date. Mocks:
 
 - [ ] `B-275` ⚑ human **Approve the brief mocks** — the four artboards above. Build nothing
       on the screens until the operator has looked at them.
-- [ ] `B-276` **Brief backend: create and pre-flight.** A `briefs` table (question, topic,
+- [x] `B-276` `v0.209.0` **Brief backend: create and pre-flight.** A `briefs` table (question, topic,
       deadline, state, coverage snapshot, draft). `POST` makes a topic from the question with
       seed queries and a boost ending on the deadline (reuse `gaps.seed_query`,
       `gaps.boost_topic`); a pre-flight route returns matching passages above the vector floor,
       sources by tier, newest per tier with `gaps.staleness`, and overlapping topics by
       prototype similarity. Progress (sources then and now, per tier) from the topic's labels.
-- [ ] `B-277` **Brief drafting on the date.** The orchestrator's wake checks for due briefs:
+- [x] `B-277` `v0.209.0` (no model reached in tests; drafting is enabled per agent in Admin) **Brief drafting on the date.** The orchestrator's wake checks for due briefs:
       topic to maintenance, then a draft through the `drafting` route (Strata) using Ask's
       retrieve, frame and citation check with a wider retrieval; the coverage snapshot goes in
       the prompt and at the top of the draft. Deferred while the GPU machine is away; a bell

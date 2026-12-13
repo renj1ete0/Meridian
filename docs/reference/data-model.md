@@ -460,6 +460,13 @@ tool calls.
   coverage cell, the contested list, or a node pair) plus a question; the snapshot records what
   the evidence looked like at submit time, so a draft written over thin coverage stays auditable
   rather than reading as confident prose.
+- **A brief is a report with a topic and a date** (`B-276`, ADR 0028). `topic` and
+  `research_until` are both set or both NULL (`ck_reports_brief_topic_and_date`); the topic
+  references `topic_config`. `status` has its own check (`report_status`), which adds
+  `researching` and `stopped` to a job's states; it no longer shares `job_status` with the
+  enrichment queue. The draft is stored in `draft` with `citations` and `nodes` as Ask stores an
+  answer's, and `coverage_snapshot` holds `at_start`, `queries`, `queued` and `at_draft`. See
+  [briefs.md](../features/briefs.md).
 
 ## Graph audit
 

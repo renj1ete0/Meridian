@@ -109,8 +109,12 @@ async def test_an_unknown_stop_stage_is_refused_before_anything_starts() -> None
 # while the backlog it should have consumed keeps growing.
 
 
+async def no_briefs(**_) -> dict[str, int]:
+    return {}
+
+
 async def drive_serve(
-    monkeypatch, *, waiting: int, polls: int = 1, ups=None, **kwargs
+    monkeypatch, *, waiting: int, polls: int = 1, ups=None, briefs=no_briefs, **kwargs
 ) -> tuple[int, int]:
     """Run `serve` for a fixed number of polls; report (polls, runs).
 
@@ -142,10 +146,34 @@ async def drive_serve(
     monkeypatch.setattr(orchestrate, "waiting_chunks", counted)
     monkeypatch.setattr(orchestrate, "local_models_up", local_up)
     monkeypatch.setattr(orchestrate, "run_orchestrator", orchestrated)
+    monkeypatch.setattr(orchestrate, "draft_due_briefs", briefs)
     monkeypatch.setattr(orchestrate, "beat", lambda *a, **k: None)
 
     await orchestrate.serve(stop=stopping, poll_s=0, **kwargs)
     return len(polled), len(ran)
+
+
+async def test_briefs_are_drafted_on_every_wake(monkeypatch) -> None:
+    """`B-277`: a brief's date is noticed within one poll, not at the next synthesis run."""
+    looked: list[int] = []
+
+    async def counting(**_) -> dict[str, int]:
+        looked.append(1)
+        return {"done": 1}
+
+    polls, ran = await drive_serve(
+        monkeypatch, waiting=0, polls=3, early_at=10_000, briefs=counting
+    )
+    assert len(looked) == polls == 3
+    assert ran == 1, "drafting a brief must not itself start synthesis"
+
+
+async def test_a_brief_that_fails_does_not_stop_synthesis(monkeypatch) -> None:
+    async def broken(**_) -> dict[str, int]:
+        raise RuntimeError("database went away")
+
+    polls, ran = await drive_serve(monkeypatch, waiting=0, polls=2, briefs=broken)
+    assert (polls, ran) == (2, 1)
 
 
 async def test_the_first_cycle_happens_at_startup(monkeypatch) -> None:
@@ -238,6 +266,7 @@ async def test_with_a_local_model_to_watch_the_daemon_looks_every_five_minutes(
     monkeypatch.setattr(orchestrate, "waiting_chunks", counted)
     monkeypatch.setattr(orchestrate, "local_models_up", local_up)
     monkeypatch.setattr(orchestrate, "run_orchestrator", orchestrated)
+    monkeypatch.setattr(orchestrate, "draft_due_briefs", no_briefs)
     monkeypatch.setattr(orchestrate, "beat", lambda *a, **k: None)
     monkeypatch.setattr(orchestrate.asyncio, "wait_for", fake_wait_for)
 

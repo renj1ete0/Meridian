@@ -45,6 +45,7 @@ from meridian_core.models.runs import (
     ENRICHMENT_TYPE,
     JOB_STATUS,
     NOTIFICATION_TYPE,
+    REPORT_STATUS,
     RUN_STAGE,
     RUN_STATUS,
 )
@@ -118,6 +119,7 @@ TrustState = Literal[*TRUST_STATE.enums]
 RunStage = Literal[*RUN_STAGE.enums]
 RunStatus = Literal[*RUN_STATUS.enums]
 JobStatus = Literal[*JOB_STATUS.enums]
+ReportStatus = Literal[*REPORT_STATUS.enums]
 EnrichmentType = Literal[*ENRICHMENT_TYPE.enums]
 NotificationType = Literal[*NOTIFICATION_TYPE.enums]
 

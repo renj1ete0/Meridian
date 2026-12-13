@@ -27,6 +27,7 @@ from .mcp.server import build_mcp
 from .requestlog import log_requests
 from .routes import (
     admin,
+    briefs,
     connect,
     explore,
     gaps,
@@ -157,6 +158,8 @@ def create_app() -> FastAPI:
     # `/api/admin` — one module, two routers, the prefix still the role boundary.
     app.include_router(gaps.explore_router)
     app.include_router(gaps.admin_router)
+    app.include_router(briefs.explore_router)
+    app.include_router(briefs.admin_router)
     # Steering proposals (`P6-38`): list, accept, reject — all under `/api/admin`.
     app.include_router(steering_proposals.router)
     app.include_router(growth.router)

@@ -21,6 +21,7 @@ from typing import Final
 from sqlalchemy import exists, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from meridian_core import briefs
 from meridian_core.attributeschema import judge, normalise_name, propose_from_tag
 from meridian_core.budget import BudgetError, load_budget
 from meridian_core.db import dispose_engines, get_sessionmaker
@@ -34,6 +35,7 @@ from meridian_core.models import (
     Chunk,
     ChunkTopics,
     Entity,
+    Report,
     Run,
     Source,
     TopicConfig,
@@ -939,6 +941,49 @@ async def local_models_up() -> dict[str, bool]:
     return found
 
 
+async def draft_due_briefs(*, now: dt.datetime | None = None) -> dict[str, int]:
+    """Draft every brief past its date (`B-277`), each in a transaction of its own.
+
+    Called on each wake, before synthesis, so a brief waits no longer than the poll for its
+    date to be noticed. One that cannot be drafted is logged and left for the next wake;
+    it never stops synthesis. See docs/features/briefs.md#drafting.
+    """
+    sessions = get_sessionmaker("rw")
+    async with sessions() as sess:
+        ids = [r.job_id for r in await briefs.due(sess, now=now or dt.datetime.now(dt.UTC))]
+    outcomes: dict[str, int] = {}
+    if not ids:
+        return outcomes
+    embedder = RemoteEmbedder.from_env()
+
+    async def embed(text: str):
+        if embedder is None:
+            return None
+        try:
+            return await embedder.embed_one(text)
+        except Exception as exc:  # an absent embedder degrades to words, as Ask does
+            log.info("brief search without vectors", extra={"error": str(exc)})
+            return None
+
+    try:
+        for job_id in ids:
+            try:
+                async with sessions() as sess:
+                    report = await sess.get(Report, job_id)
+                    outcome = await briefs.draft(
+                        sess, report, embed=embed, now=now or dt.datetime.now(dt.UTC)
+                    )
+                    await sess.commit()
+            except Exception:
+                log.exception("brief drafting failed", extra={"job_id": job_id})
+                outcome = "error"
+            outcomes[outcome] = outcomes.get(outcome, 0) + 1
+    finally:
+        if embedder is not None:
+            await embedder.aclose()
+    return outcomes
+
+
 async def waiting_chunks() -> int:
     """How many chunks sit past the current run's mark, for the early trigger.
 
@@ -976,6 +1021,13 @@ async def serve(
 
     while not stopping.is_set():
         beat()
+        try:
+            drafted = await draft_due_briefs()
+        except Exception:
+            log.exception("briefs not checked")
+            drafted = {}
+        if drafted:
+            log.info("briefs", extra={"outcomes": drafted})
         now = time.monotonic()
         waiting = await waiting_chunks()
         up = await local_models_up()
