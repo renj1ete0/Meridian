@@ -1,3 +1,4 @@
+import { briefHref } from '../lib/briefs'
 import { onInternalClick } from '../lib/route'
 import { NOTIFICATION_KINDS, clock, countsByKind, dayHeading, kindOf, type NotificationKind } from '../lib/status'
 import { DAGGER } from '../ui/Contested'
@@ -71,13 +72,21 @@ export const ACTION_FOR_TYPE: Record<string, (item: NotificationItem) => { label
   // Decided in Admin › Possible duplicates (`B-202`).
   merge_adjudication: () => ({ label: 'Decide', href: '/admin/duplicates' }),
   alert: (item) => {
+    // A brief waiting for a model (`B-277`): its card says why.
+    if (typeof item.payload?.report_id === 'number') return { label: 'Look', href: briefHref(item.payload.report_id) }
     const condition = item.payload?.condition
     const href = typeof condition === 'string' ? ALERT_SECTION[condition] : undefined
     return href ? { label: 'Look', href } : null
   },
   run_summary: () => ({ label: 'Run log', href: '/admin/runs' }),
-  // A finished job has no page, except the graph audit's draw, which waits to be graded (`P7-10`).
-  job_complete: (item) => (item.payload?.job === 'graph-audit' ? { label: 'Grade', href: '/admin/graph-audit' } : null),
+  // A finished job has no page, except the graph audit's draw, which waits to be graded (`P7-10`),
+  // and a brief's draft.
+  job_complete: (item) => {
+    if (item.payload?.job === 'graph-audit') return { label: 'Grade', href: '/admin/graph-audit' }
+    // A brief's draft (`B-277`) has a page of its own.
+    if (typeof item.payload?.report_id === 'number') return { label: 'Read', href: briefHref(item.payload.report_id) }
+    return null
+  },
 }
 
 function actionFor(item: NotificationItem): { label: string; href: string } | null {

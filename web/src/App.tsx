@@ -3,6 +3,9 @@ import { useEffect, useState } from 'react'
 
 import { AboutPage } from './about/AboutPage'
 import { AdminPage } from './admin/AdminPage'
+import { BriefPage } from './explore/briefs/BriefPage'
+import { BriefsPage } from './explore/briefs/BriefsPage'
+import { NewBriefPage } from './explore/briefs/NewBriefPage'
 import { ContestedPage } from './explore/ContestedPage'
 import { ExplorePage } from './explore/ExplorePage'
 import { GapsPage } from './explore/GapsPage'
@@ -143,6 +146,9 @@ function Shell({
             {!locked && route.name === 'new' ? <WhatsNewPage /> : null}
             {!locked && route.name === 'about' ? <AboutPage /> : null}
             {!locked && route.name === 'contested' ? <ContestedPage /> : null}
+            {!locked && route.name === 'briefs' ? <BriefsPage /> : null}
+            {!locked && route.name === 'brief-new' ? <NewBriefPage /> : null}
+            {!locked && route.name === 'brief' ? <BriefPage key={route.jobId} jobId={route.jobId} /> : null}
             {!locked && route.name === 'explore' ? <ExplorePage /> : null}
           </main>
           {/* On the reader's screens only: Admin is for configuring, not asking. */}

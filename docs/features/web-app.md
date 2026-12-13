@@ -21,6 +21,9 @@ mock in `docs/design/*.dc.html` and the design system in `docs/design/design-sys
 | `/growth` | `GrowthPage` | How the corpus grew: pages per topic per day, passages, sites, graph, map; 7 days, 30 days or all, filterable by topic | `CorpusGrowth.dc.html` |
 | `/new` | `WhatsNewPage` | What is new since the last visit, or in 7 or 30 days, by added or published date: sources by topic and kind with their best passage, and new findings with citations ([whats-new.md](whats-new.md)) | `WhatsNew.dc.html` |
 | `/contested` | `ContestedPage` | Pairs of claims that disagree | `ContestedMark.dc.html` |
+| `/briefs` | `BriefsPage` | Briefs as job cards: researching (day of the window, sources gained), waiting for a model, ready, stopped; draft now, extend, stop ([briefs.md](briefs.md)) | `ReportJob.dc.html` |
+| `/briefs/new` | `NewBriefPage` | A question checked against the corpus, a date, the topic and searches it will steer, who drafts; `?q=` carries a question from Ask | `ReportResearch.dc.html` |
+| `/briefs/{id}` | `BriefPage` | The draft: the counted coverage note set apart, the prose with linked citations, export and coverage beside it | `ReportOutput.dc.html` |
 | `/admin/*` | `AdminPage` | Topic weights, pins and boosts, proposals, seeds, agent registry, gazetteer approvals, possible duplicates, graph audit, enrichment queue, run history, fetch policy, crawl health, assistant access (MCP tokens), people & permissions, display (time zone) | `AdminLight.dc.html`, `AdminAssistantAccess.dc.html`, `AdminPeople.dc.html`, `AdminDisplay.dc.html` |
 | `/about` | `AboutPage` | What the project is | `About.dc.html` |
 

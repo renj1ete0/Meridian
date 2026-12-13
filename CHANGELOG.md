@@ -91,6 +91,24 @@ design-only changes do not require a version bump, but may be listed under Unrel
   searching for more
 
 
+## [0.210.0] — 2026-12-13
+
+### Added
+
+- `B-278`: brief screens. Briefs (`/briefs`) lists them as job cards with what each window
+  gathered; New brief (`/briefs/new`) checks a question against the corpus, then starts it with
+  the date, topic and searches shown; a brief's page shows the draft with its counted coverage
+  note set apart and every citation linked, and exports it as Markdown. Ask's answers offer
+  "Research further"; the bell's brief notifications lead to the brief. The pre-flight names the
+  agent that would draft. See docs/features/briefs.md#on-the-screen.
+
+### Fixed
+
+- Gaps prints the stale tier, its newest date and its weight (`P7-06`); the web test that every
+  evidence key is shown failed on `main` since v0.208.1.
+
+**Deploy:** image only.
+
 ## [0.209.0] — 2026-12-13
 
 ### Added

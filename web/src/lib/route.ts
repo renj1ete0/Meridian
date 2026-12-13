@@ -15,6 +15,9 @@ export type Route =
   | { name: 'new' }
   | { name: 'contested' }
   | { name: 'about' }
+  | { name: 'briefs' }
+  | { name: 'brief-new' }
+  | { name: 'brief'; jobId: number }
 
 const SOURCE = /^\/sources\/(\d+)\/?$/
 
@@ -37,6 +40,13 @@ const NEW = /^\/new\/?$/
 
 const CONTESTED = /^\/contested\/?$/
 
+// Briefs (`B-278`): the list, the form, and one brief. Explore's, as the mocks' crumbs say.
+const BRIEFS = /^\/briefs\/?$/
+
+const BRIEF_NEW = /^\/briefs\/new\/?$/
+
+const BRIEF = /^\/briefs\/(\d+)\/?$/
+
 export function parseRoute(pathname: string): Route {
   const match = SOURCE.exec(pathname)
   if (match) return { name: 'source', sourceId: Number(match[1]) }
@@ -49,6 +59,10 @@ export function parseRoute(pathname: string): Route {
   if (ABOUT.test(pathname)) return { name: 'about' }
   if (NEW.test(pathname)) return { name: 'new' }
   if (CONTESTED.test(pathname)) return { name: 'contested' }
+  if (BRIEFS.test(pathname)) return { name: 'briefs' }
+  if (BRIEF_NEW.test(pathname)) return { name: 'brief-new' }
+  const brief = BRIEF.exec(pathname)
+  if (brief) return { name: 'brief', jobId: Number(brief[1]) }
   return { name: 'explore' }
 }
 

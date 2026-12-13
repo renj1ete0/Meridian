@@ -303,6 +303,7 @@ async def test_preflight_start_read_and_change_through_the_api(client, session_f
     assert pre.status_code == 200, pre.text
     body = pre.json()
     assert body["topic"].startswith("brief-") and body["queries"]
+    assert "drafter" in body  # None unless an enabled agent declares drafting
 
     until = (dt.datetime.now(dt.UTC) + dt.timedelta(days=3)).isoformat()
     started = await client.post("/api/admin/briefs", json={"question": q, "until": until})

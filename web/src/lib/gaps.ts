@@ -123,6 +123,11 @@ export function evidenceLine(evidence: Gap['evidence']): string[] {
   if (has('passage_sources') && evidence.passage_sources) out.push(`in other documents ${evidence.passage_sources}`)
   if (has('topic_sources')) out.push(`in the topic ${evidence.topic_sources}`)
   if (has('newest')) out.push(`newest ${evidence.newest ?? '—'}`)
+  // `P7-06`: the tier that decided staleness, its newest date, and how far it has decayed.
+  if (has('stale_tier'))
+    out.push(
+      `${String(evidence.stale_tier).replace('_', '-')} newest ${evidence.stale_newest ?? '—'} · weight ${pct(evidence.stale_factor)}`,
+    )
   if (has('crawl_share')) out.push(`crawl share ${pct(evidence.crawl_share)}`)
   if (has('corpus_share')) out.push(`corpus share ${pct(evidence.corpus_share)}`)
   if (has('failed')) out.push(`failed ${evidence.failed}`)

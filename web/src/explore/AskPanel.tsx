@@ -10,7 +10,9 @@ import {
   type ChatMessage,
   type ChatThread,
 } from '../lib/chat'
+import { newBriefHref } from '../lib/briefs'
 import { findLink, NO_FILTERS } from '../lib/find'
+import { useMe } from '../lib/me'
 import { hrefForNode, hrefForSource, navigate, onInternalClick } from '../lib/route'
 import { clockOf, dayOf, shortDayOf } from '../lib/time'
 
@@ -317,8 +319,12 @@ export function AskPanel({ initiallyOpen = false }: { initiallyOpen?: boolean })
             </p>
           )
         ) : null}
-        {messages.map((m) =>
-          m.role === 'user' ? <Question key={m.message_id} message={m} /> : <Answer key={m.message_id} message={m} />,
+        {messages.map((m, i) =>
+          m.role === 'user' ? (
+            <Question key={m.message_id} message={m} />
+          ) : (
+            <Answer key={m.message_id} message={m} question={askedBefore(messages, i)} />
+          ),
         )}
         {asking ? (
           <p role="status" className="font-mono text-[11px] text-text-faint">
@@ -402,7 +408,14 @@ function Question({ message }: { message: ChatMessage }) {
   )
 }
 
-function Answer({ message }: { message: ChatMessage }) {
+/** The reader's question an answer replied to: the nearest user turn before it. */
+export function askedBefore(messages: readonly ChatMessage[], index: number): string | null {
+  for (let i = index - 1; i >= 0; i -= 1) if (messages[i]!.role === 'user') return messages[i]!.text
+  return null
+}
+
+function Answer({ message, question }: { message: ChatMessage; question: string | null }) {
+  const { can } = useMe()
   if (message.error) {
     return (
       <div>
@@ -456,17 +469,29 @@ function Answer({ message }: { message: ChatMessage }) {
           ))}
         </ul>
       ) : null}
-      <p className="border-t border-line pt-2 font-mono text-[10.5px] text-text-faint">
-        {nodes.length} node{nodes.length === 1 ? '' : 's'} cited
-        {contested > 0 ? (
-          <>
-            {' '}
-            · {contested} contested<span className="text-accent-attention">†</span>
-          </>
-        ) : null}{' '}
-        · {(message.citations ?? []).length} passage{(message.citations ?? []).length === 1 ? '' : 's'}
-        {message.model ? ` · ${message.model}` : ''}
-      </p>
+      <div className="flex items-center gap-3 border-t border-line pt-2 font-mono text-[10.5px] text-text-faint">
+        <span className="min-w-0">
+          {nodes.length} node{nodes.length === 1 ? '' : 's'} cited
+          {contested > 0 ? (
+            <>
+              {' '}
+              · {contested} contested<span className="text-accent-attention">†</span>
+            </>
+          ) : null}{' '}
+          · {(message.citations ?? []).length} passage{(message.citations ?? []).length === 1 ? '' : 's'}
+          {message.model ? ` · ${message.model}` : ''}
+        </span>
+        {question && can('topics.steer') ? (
+          <a
+            href={newBriefHref(question)}
+            onClick={onInternalClick(newBriefHref(question))}
+            title="Start a brief: research this until a date, then draft it"
+            className="ml-auto shrink-0 whitespace-nowrap border border-accent-graph-deep px-2.5 py-[3px] text-accent-graph no-underline hover:border-accent-graph"
+          >
+            Research further →
+          </a>
+        ) : null}
+      </div>
     </div>
   )
 }

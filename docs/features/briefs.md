@@ -8,8 +8,8 @@ nothing covers yet, and a research window in front of it.
 
 - **Code:** `packages/meridian_core/meridian_core/briefs.py`, `schemas/briefs.py`;
   `services/api/api/routes/briefs.py`; `services/worker/worker/orchestrate.py`
-  (`draft_due_briefs`)
-- **Tasks:** `B-276`, `B-277` (backend); `B-278` (screens, not built); `P7-09`
+  (`draft_due_briefs`); `web/src/lib/briefs.ts`, `web/src/explore/briefs/`
+- **Tasks:** `B-276`, `B-277` (backend); `B-278` (screens); `P7-09`
 - **Decisions:** [ADR 0028](../adr/0028-a-brief-researches-a-question-until-a-date.md)
 - **Design:** `docs/design/ReportResearch.dc.html` (form), `ReportJob.dc.html` (Researching
   state), `ReportOutput.dc.html` (the draft), `SynthesisPanel.dc.html` (Ask's "Research further")
@@ -44,6 +44,24 @@ nothing covers yet, and a research window in front of it.
 
 States: `researching` → `queued` → `done`, or `stopped`. A brief waiting for a model stays
 `queued` with the reason in `error`.
+
+## On the screen
+
+- **Briefs** (`/briefs`) lists them as the job cards of `ReportJob.dc.html`, open ones first. A
+  researching card says which day of its window it is on and what the window gathered
+  (`+27 sources · 14 → 41 · gov 3 → 6`, and a tier still stale); a waiting one is amber and says
+  why. Draft now, Extend a week and Stop need the permission that steers.
+- **New brief** (`/briefs/new`) is `ReportResearch.dc.html`. A question carried in from Ask
+  (`?q=`) is checked at once; a typed one waits for "Check what is here". Editing the question
+  afterwards hides Start until it is checked again, so a brief never starts on a pre-flight for
+  different words. The date is 09:00 in the display zone. Topic and searches are editable; the
+  Drafting step names the agent `drafting` would ask first, or says none is set up.
+- **A brief** (`/briefs/{id}`) is `ReportOutput.dc.html` once drafted: the coverage note is
+  split from the model's prose and shown apart, headed "counted not written"; `[n]` markers
+  link to the passage; the side panel has the Markdown export, cited sources by tier and the
+  coverage as drafted. Before the draft it says where the brief stands.
+- **Ask** offers "Research further" on every answer, to someone who may steer. The bell's
+  brief notifications lead to the brief.
 
 ## Design choices
 
@@ -96,4 +114,6 @@ brief waits and says so. A draft may run to 4,000 tokens and is given 15 minutes
 the dataclass, the DTOs and the `reports` columns); `tests/integration/test_briefs.py` (starting,
 progress, drafting with a model that answers, invents markers, is away, or has nothing to read;
 draft now, extend, stop; the API); `tests/unit/test_orchestrate.py` (drafting on every wake, and a
-failing brief does not stop synthesis).
+failing brief does not stop synthesis); `web/tests/briefs.test.tsx` (field drift against the DTOs,
+routes, deadlines, the form's check-then-start, the list's states, the draft's note and citations,
+and where the bell's brief notifications lead).

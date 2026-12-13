@@ -51,7 +51,7 @@ def test_drafting_is_a_routed_task_type():
 
 def test_coverage_on_the_wire_is_the_dataclass_plus_the_suggestions():
     fields = {f.name for f in dataclasses.fields(briefs.Coverage)}
-    assert set(BriefCoverageRead.model_fields) == fields | {"topic", "queries"}
+    assert set(BriefCoverageRead.model_fields) == fields | {"topic", "queries", "drafter"}
 
 
 def test_a_draft_read_names_only_report_columns():

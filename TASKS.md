@@ -3079,8 +3079,8 @@ draft with citations and a coverage note arrives on the date. Mocks:
 `docs/design/ReportResearch.dc.html` (form), `ReportJob.dc.html` (Researching state),
 `SynthesisPanel.dc.html` (Ask's "Research further"), `ReportOutput.dc.html` (the draft).
 
-- [ ] `B-275` ⚑ human **Approve the brief mocks** — the four artboards above. Build nothing
-      on the screens until the operator has looked at them.
+- [ ] `B-275` ⚑ human **Approve the brief mocks** — the four artboards above. The operator
+      said to build the screens (2026-12-13); what remains is their look at them in the running app.
 - [x] `B-276` `v0.209.0` **Brief backend: create and pre-flight.** A `briefs` table (question, topic,
       deadline, state, coverage snapshot, draft). `POST` makes a topic from the question with
       seed queries and a boost ending on the deadline (reuse `gaps.seed_query`,
@@ -3092,9 +3092,11 @@ draft with citations and a coverage note arrives on the date. Mocks:
       retrieve, frame and citation check with a wider retrieval; the coverage snapshot goes in
       the prompt and at the top of the draft. Deferred while the GPU machine is away; a bell
       notice when ready or waiting. Draft now, extend and stop.
-- [ ] `B-278` **Brief screens** — a Briefs page in Explore (form, cards, the draft as in
+- [x] `B-278` `v0.210.0` (screenshotted against the mocks with a stubbed API; MCP tool not built, see `B-279`) **Brief screens** — a Briefs page in Explore (form, cards, the draft as in
       `ReportOutput`), Ask's "Research further" prefilling the form, Markdown export. Screenshot
       against the mocks. An MCP tool to start and read a brief after that.
+- [ ] `B-279` **Briefs over MCP** — read a brief and its draft (`get_brief`, `list_briefs`);
+      starting one from an assistant needs a decision first, since it steers the crawl.
 
 ## Backlog — unscheduled
 

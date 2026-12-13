@@ -16,8 +16,10 @@ from meridian_core import briefs, steering
 from meridian_core.logging import get_logger
 from meridian_core.models import Report, TopicConfig
 from meridian_core.permissions import EXPLORE_READ
+from meridian_core.routing import chain_for
 from meridian_core.schemas.briefs import (
     BriefCoverageRead,
+    BriefDrafter,
     BriefDraftRead,
     BriefExtend,
     BriefProgress,
@@ -79,10 +81,19 @@ async def brief_coverage(body: BriefQuestion, _: CanSteer, sess: WriteSession) -
         raise _refused(exc) from exc
     found = await briefs.coverage(sess, question, embed=embed_query, today=_now().date())
     taken = set(await sess.scalars(select(TopicConfig.topic)))
+    chain = await chain_for(sess, briefs.TASK_TYPE)
+    first = chain[0] if chain else None
     return BriefCoverageRead(
         **found.as_json(),
         topic=briefs.topic_for(question, taken),
         queries=briefs.default_queries(question),
+        drafter=None
+        if first is None
+        else BriefDrafter(
+            agent_id=first.agent_id,
+            cost_tier=first.cost_tier,
+            availability=first.availability,
+        ),
     )
 
 

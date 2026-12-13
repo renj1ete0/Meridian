@@ -15,6 +15,15 @@ class BriefQuestion(BaseModel):
     question: str = Field(min_length=1, max_length=2_000)
 
 
+class BriefDrafter(BaseModel):
+    """The agent the `drafting` route would ask first, as the form's Drafting step names it."""
+
+    agent_id: str
+    cost_tier: str | None
+    #: ``opportunistic``: on a machine that sleeps, so a draft may wait for it.
+    availability: str
+
+
 class BriefCoverageRead(BaseModel):
     """The pre-flight: what the corpus holds now, and what starting would set up."""
 
@@ -29,6 +38,8 @@ class BriefCoverageRead(BaseModel):
     #: Suggested, editable before starting.
     topic: str
     queries: list[str]
+    #: None: no enabled agent declares `drafting`; a brief would wait.
+    drafter: BriefDrafter | None
 
 
 class BriefStart(BaseModel):
