@@ -18,6 +18,7 @@ from sqlalchemy import false, func, select, text, true, union
 from sqlalchemy.dialects.postgresql import array
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from .ageing import age_in_days, half_life_for
 from .models import Chunk, ChunkTopics, QueueTask, Source, TopicConfig
 from .route import DEFAULT_ROUTE_DEPTH, Endpoint
 from .route import route as find_route
@@ -32,8 +33,11 @@ THIN_SOURCES = 10
 STRONG_TIERS = ("government", "peer_reviewed")
 WEAK_STRONG = 3
 
-#: The newest dated source older than this is stale.
-STALE_YEARS = 3
+#: A topic is stale when even its freshest dated source has decayed below this
+#: factor (`P7-06`): every rotting tier's newest is older than that tier's own
+#: half-life. Read from the search ranking's table, not a second set of ages.
+#: See docs/features/gaps.md#stale.
+STALE_BELOW = 0.5
 
 #: A boost offered from Gaps: doubled for a week, then gone by itself (§10).
 BOOST_FACTOR = 2.0
@@ -153,6 +157,43 @@ def _elsewhere(passage_sources: int) -> str:
     )
 
 
+@dataclasses.dataclass(frozen=True)
+class Staleness:
+    """The freshest rotting evidence a topic has, when it has gone stale."""
+
+    tier: str
+    newest: dt.date
+    factor: float
+    half_life_days: int
+
+
+def staleness(newest_by_tier: dict[str, dt.date], *, today: dt.date) -> Staleness | None:
+    """Whether a topic's dated evidence has all decayed past one half-life (`P7-06`).
+
+    Only tiers that decay count: a topic whose dated sources are all peer-reviewed
+    has nothing that rots, and an undated source is neither old nor new, so both
+    say nothing here. Of the tiers that do decay, the one decayed least speaks for
+    the topic; if even it is under :data:`STALE_BELOW`, the topic is stale. Pure.
+    """
+    best: Staleness | None = None
+    for tier, newest in newest_by_tier.items():
+        half_life = half_life_for(tier)
+        if half_life is None or half_life <= 0 or newest is None:
+            continue
+        # Unfloored, unlike search: the floor keeps a ranked hit from vanishing,
+        # but here it would make every long-dead topic look equally stale.
+        factor = 0.5 ** ((age_in_days(newest, today=today) or 0) / half_life)
+        if best is None or factor > best.factor:
+            best = Staleness(tier, newest, factor, half_life)
+    if best is None or best.factor >= STALE_BELOW:
+        return None
+    return best
+
+
+def _age_words(days: int) -> str:
+    return _plural(round(days / 365), "year") if days >= 365 else _plural(days, "day")
+
+
 def coverage_gaps(
     topic: str,
     *,
@@ -165,6 +206,7 @@ def coverage_gaps(
     corpus_share: float | None,
     today: dt.date,
     passage_sources: int = 0,
+    newest_by_tier: dict[str, dt.date] | None = None,
 ) -> list[Gap]:
     """The coverage findings for one topic. Pure, so the thresholds are testable.
 
@@ -233,20 +275,30 @@ def coverage_gaps(
                 actions=actions,
             )
         )
-    if sources and newest is not None and (today - newest).days > 365 * STALE_YEARS:
+    stale = staleness(newest_by_tier or {}, today=today) if sources else None
+    if stale is not None:
+        tier_words = stale.tier.replace("_", "-")
         out.append(
             Gap(
                 id=f"topic-stale:{topic}",
                 source="topic-coverage",
                 kind="stale",
                 subject=topic,
-                title=f"Newest dated source {newest.year}",
+                title=f"Newest {tier_words} source {stale.newest.year}",
                 reason=(
-                    f"The newest dated {topic_words(topic)} source is from {newest.isoformat()}, "
-                    f"more than {STALE_YEARS} years ago."
+                    f"The freshest {topic_words(topic)} source that ages is {tier_words}, from "
+                    f"{stale.newest.isoformat()}: older than the "
+                    f"{_age_words(stale.half_life_days)} after which {tier_words} material "
+                    "counts half in search. Peer-reviewed and undated sources do not age."
                 ),
-                severity=0.3,
-                evidence=evidence,
+                # 0.3 at one half-life, rising to 0.45 as the freshest decays to nothing.
+                severity=round(0.3 + 0.15 * (1 - stale.factor / STALE_BELOW), 3),
+                evidence={
+                    **evidence,
+                    "stale_tier": stale.tier,
+                    "stale_newest": stale.newest.isoformat(),
+                    "stale_factor": round(stale.factor, 3),
+                },
                 actions=actions,
             )
         )
@@ -271,6 +323,15 @@ async def topic_coverage(sess: AsyncSession, *, today: dt.date | None = None) ->
     shares = steering.draw_shares(rows, now=now)
 
     label = func.unnest(Source.topic_labels).table_valued("value").render_derived("t")
+    newest_by_tier: dict[str, dict[str, dt.date]] = {}
+    for topic, tier, newest in await sess.execute(
+        select(label.c.value, Source.source_tier, func.max(Source.publication_date))
+        .select_from(Source)
+        .join(label, true())
+        .where(Source.publication_date.is_not(None))
+        .group_by(label.c.value, Source.source_tier)
+    ):
+        newest_by_tier.setdefault(topic, {})[tier] = newest
     per_topic = {
         topic: (n, strong, newest)
         for topic, n, strong, newest in await sess.execute(
@@ -300,6 +361,7 @@ async def topic_coverage(sess: AsyncSession, *, today: dt.date | None = None) ->
                 passages=int(passages.get(row.topic, 0)),
                 passage_sources=int(passage_sources.get(row.topic, 0)),
                 newest=newest,
+                newest_by_tier=newest_by_tier.get(row.topic, {}),
                 share=shares.get(row.topic),
                 corpus_share=(n / on_topic_total) if on_topic_total else None,
                 today=today,

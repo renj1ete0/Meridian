@@ -170,6 +170,25 @@ async def test_an_old_newest_source_is_stale(session_for):
     assert f"topic-stale:{topic}" in by_id(await gaps.topic_coverage(sess))
 
 
+async def test_a_recent_government_source_keeps_a_topic_with_old_news_current(session_for):
+    """Per tier, from the database (`P7-06`): old press does not outvote fresh government."""
+    sess = await session_for("rw")
+    topic = marker()
+    await add_topic(sess, topic)
+    await add_sources(sess, topic, 2, tier="press", published=dt.date(2012, 1, 1))
+    await add_sources(sess, topic, 1, tier="government", published=dt.date.today())
+    await add_sources(sess, topic, 1, tier="government")  # undated: says nothing
+    assert f"topic-stale:{topic}" not in by_id(await gaps.topic_coverage(sess))
+
+
+async def test_only_old_papers_is_not_stale(session_for):
+    sess = await session_for("rw")
+    topic = marker()
+    await add_topic(sess, topic)
+    await add_sources(sess, topic, 3, tier="peer_reviewed", published=dt.date(1990, 1, 1))
+    assert f"topic-stale:{topic}" not in by_id(await gaps.topic_coverage(sess))
+
+
 async def test_archived_topics_are_not_gaps(session_for):
     """Archiving was a decision; listing the topic as a gap would argue with it."""
     sess = await session_for("rw")

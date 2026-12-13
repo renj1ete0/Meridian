@@ -76,11 +76,60 @@ def test_weak_needs_enough_sources_and_too_few_strong_ones():
     assert not cover(sources=gaps.THIN_SOURCES, strong=gaps.WEAK_STRONG)
 
 
-def test_stale_only_with_a_dated_source_older_than_the_limit():
-    old = TODAY - dt.timedelta(days=365 * gaps.STALE_YEARS + 1)
-    assert "stale" in cover(sources=20, strong=5, newest=old)
-    assert not cover(sources=20, strong=5, newest=TODAY)
-    assert not cover(sources=20, strong=5, newest=None)
+def _days_ago(days: int) -> dt.date:
+    return TODAY - dt.timedelta(days=days)
+
+
+@pytest.mark.parametrize("tier", ["press", "informal", "government", "institutional", "preprint"])
+def test_stale_turns_on_at_the_tiers_own_half_life_from_the_search_table(tier):
+    """Drift: the threshold is the ranking's half-life, not a number of its own (`P7-06`)."""
+    from meridian_core.ageing import HALF_LIFE_DAYS
+
+    half = HALF_LIFE_DAYS[tier]
+    assert "stale" not in cover(sources=20, strong=5, newest_by_tier={tier: _days_ago(half - 1)})
+    found = cover(sources=20, strong=5, newest_by_tier={tier: _days_ago(half + 1)})["stale"]
+    assert found.evidence["stale_tier"] == tier
+
+
+def test_peer_reviewed_and_undated_material_never_make_a_topic_stale():
+    ancient = dt.date(1950, 1, 1)
+    assert not cover(sources=20, strong=5, newest_by_tier={"peer_reviewed": ancient})
+    assert not cover(sources=20, strong=5, newest_by_tier={})
+    assert not cover(sources=20, strong=5, newest=ancient)  # no per-tier dates given
+
+
+def test_one_fresh_ageing_tier_keeps_the_topic_current():
+    by_tier = {"informal": _days_ago(5000), "government": _days_ago(30)}
+    assert "stale" not in cover(sources=20, strong=5, newest_by_tier=by_tier)
+
+
+def test_the_least_decayed_tier_speaks_for_the_topic():
+    # press 2 half-lives old (0.25), government 1.2 half-lives old (~0.44): government speaks.
+    by_tier = {"press": _days_ago(730), "government": _days_ago(2190)}
+    stale = cover(sources=20, strong=5, newest_by_tier=by_tier)["stale"]
+    assert stale.evidence["stale_tier"] == "government"
+    assert "government" in stale.title and "2020" in stale.title
+    assert 0.4 < stale.evidence["stale_factor"] < 0.5
+
+
+def test_an_unknown_tier_ages_at_the_default_rather_than_being_exempt():
+    from meridian_core.ageing import DEFAULT_HALF_LIFE_DAYS
+
+    by_tier = {"mystery": _days_ago(DEFAULT_HALF_LIFE_DAYS + 1)}
+    assert "stale" in cover(sources=20, strong=5, newest_by_tier=by_tier)
+
+
+def test_stale_severity_rises_as_the_evidence_decays_and_stays_bounded():
+    sev = [
+        cover(sources=20, strong=5, newest_by_tier={"press": _days_ago(d)})["stale"].severity
+        for d in (366, 730, 1500, 20000)
+    ]
+    assert sev == sorted(sev) and len(set(sev)) == 4
+    assert sev[0] >= 0.3 and sev[-1] <= 0.45
+
+
+def test_no_sources_is_thin_not_stale():
+    assert "stale" not in cover(sources=0, newest_by_tier={"press": dt.date(1990, 1, 1)})
 
 
 def test_the_reason_states_the_absence_in_numbers():

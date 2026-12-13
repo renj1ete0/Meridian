@@ -91,6 +91,16 @@ design-only changes do not require a version bump, but may be listed under Unrel
   searching for more
 
 
+## [0.208.1] — 2026-12-13
+
+### Changed
+
+- `P7-06`: Gaps calls a topic stale by the half-lives search ranking uses, per tier, instead of
+  a flat three years. A topic is stale when even its least-decayed ageing source is past its
+  tier's half-life; peer-reviewed and undated sources never make it stale; severity grows with
+  the decay. The evidence names the deciding tier, date and factor.
+  See docs/features/gaps.md#stale. **Deploy:** image only.
+
 ## [0.208.0] — 2026-11-07
 
 ### Added

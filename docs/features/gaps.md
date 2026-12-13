@@ -15,7 +15,7 @@ list reads every source and ranks the results together.
 
 | Source | Finds |
 |---|---|
-| `topic-coverage` | Per topic: thin (few sources), weak (few official or peer-reviewed), stale (newest dated source is old). Counts on-topic passages too, including those inside documents labelled with another topic |
+| `topic-coverage` | Per topic: thin (few sources), weak (few official or peer-reviewed), stale (even the freshest dated source that ages is past its tier's half-life). Counts on-topic passages too, including those inside documents labelled with another topic |
 | `place-coverage` | Per topic, places in the comparison set with too few sources about them |
 | `areas` | Map fields mostly about the topics that rest on few sources, hold no official or peer-reviewed passage, or have had nothing new in months |
 | `search-queries` | Answered searches that found nothing new, grouped per topic and kind |
@@ -65,6 +65,29 @@ documents labelled with something else (`P2-24`). A passage label is one chunk's
 noisier than a document's mean, and a topic that exists only as asides in other documents has
 no document to cite as being about it. Those documents are counted and shown in the evidence
 (`passage_sources`), and do not lift the topic out of "thin".
+
+### <a id="stale"></a>Stale
+
+`P7-06`. A topic is stale when every kind of source that ages has gone past its own half-life:
+for each tier the topic's newest dated source is decayed by that tier's half-life, and the least
+decayed one speaks for the topic. Under one half (`STALE_BELOW`) it is stale. The half-lives are
+search ranking's table (`ageing.HALF_LIFE_DAYS`, see
+[source-quality](source-quality.md#ageing)), not a second set: the queue's urgency reads the
+same one, and two tables drift apart because nobody notices there are two.
+
+So a press release ages in a year, a government report in five, and a peer-reviewed paper never.
+A topic held up only by old papers is not stale, and an undated source says nothing either way,
+the same as in ranking. One recent government source keeps a topic with old news current: the
+question is whether anything still current speaks to it, not whether everything does. An unknown
+tier ages at the default rather than being exempt.
+
+The decay here is unfloored. The 0.25 floor in search stops a ranked hit from vanishing, but
+here it would make every long-dead topic equally stale. Severity runs from 0.3 at one half-life
+to 0.45, below a weak topic's, because an old source is still evidence and a missing one is not.
+The evidence carries the tier, date and factor that decided it.
+
+Before `P7-06` the rule was a flat three years over every tier, which called a two-year-old news
+topic current and a four-year-old set of statistics stale.
 
 ### Places
 

@@ -3059,7 +3059,10 @@ deploy runbook whose first two commands could not work (`B-17`).
 - [ ] `P7-03` Schema evolution backfill, amortised across runs
 - [ ] `P7-04` Analogical expansion with disanalogies recorded on every comparison edge
 - [x] `P7-05` Contradiction tracking and contested-pair marking
-- [ ] `P7-06` Temporal decay flags in gap analysis
+- [x] `P7-06` Temporal decay flags in gap analysis — `v0.208.1`. The topic-coverage "stale"
+      gap reads search ranking's half-life table per tier (as `P2-20` asked) instead of a flat
+      three years: stale when even the least-decayed ageing tier's newest source is past its
+      half-life; peer-reviewed and undated sources never count. See docs/features/gaps.md#stale
 - [ ] `P7-07` Enrichment queue: figure VLM, quality-tier OCR, chart OCR — user-triggered
 - [ ] `P7-08` Reprocessing, downgrade guard, old-vs-new disagreement logging
 - [ ] `P7-09` Report generation with coverage pre-flight (spec §11.13)
