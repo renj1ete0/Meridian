@@ -2193,13 +2193,23 @@ deploy runbook whose first two commands could not work (`B-17`).
       node loses the alias and passages the match added. Relations written from the name stay put
       (they name no mention); making the split exact would need resolution to record what each
       match fed, not built
-- [ ] `B-232` **Measure a stronger embedder's recall on the GPU before re-embedding** — the graded
+- [x] `B-232` (measured 2026-12-25: no re-embed) **Measure a stronger embedder's recall on the GPU before re-embedding** — the graded
       re-order test (search.md#reranking) put Qwen3-Embedding-0.6B at 0.63 against bge-m3's 0.60,
       but inside a pool bge-m3 chose, so it cannot see passages bge-m3 never retrieves; published
       MMTEB retrieval is 54.6 (bge-m3) against 64.6 / 69.6 / 70.9 (Qwen3 0.6B / 4B / 8B). On the
       3090: embed one topic's passages with Qwen3-Embedding-4B (MRL to 1024, so `Vector(1024)`
       stays; query instruction prefix), compare top-50 recall on the graded questions and grade
       what only one model finds. Re-embed only if recall gains; mind VRAM beside llama.cpp
+      **2026-12-25, on the GPU machine:** a seeded random 25,000 of one topic's cleared passages
+      (so neither model chose the corpus), Qwen3-Embedding-4B Q5_K_M served by llama.cpp (5
+      passages a second), 9 graded questions whose evidence sits in that topic. Top-10 slots
+      not graded before (122) were judged blind on the 0–2 scale. nDCG@10: bge-m3 0.465,
+      Qwen3-4B cut to 1024 **0.464**, Qwen3-4B at its full 2560 0.521. Answers in the top 10:
+      14 / 16 / 16. Only one model found 6 (bge-m3) and 8 (Qwen3 at 1024). At the size the
+      schema keeps there is no gain. The 2560 gain is one or two questions' worth (per-question
+      nDCG swings ±0.3) and would cost a `Vector(2560)` migration, 2.5× the index and about 76
+      hours to re-embed the corpus at that rate. Revisit with a larger graded set if search
+      quality becomes the bottleneck. Measurement scripts outside the repo
 - [x] `B-230` **The split overlay gives the API an internet route** (found running `B-226`) — on
       `internal` alone the API has none; the split overlay adds `lan`, an ordinary bridge, and the
       egress rules drop only private addresses from it, so `api` and `embed` reached github.com
