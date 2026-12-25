@@ -1474,7 +1474,7 @@ deploy runbook whose first two commands could not work (`B-17`).
 
 *Checkpoint: it runs itself, and tells you when it can't.*
 
-- [ ] `P5-01` `frontier.py` — outbound links, citations, spaCy NER, TF-IDF
+- [-] `P5-01` `frontier.py` — outbound links, citations, spaCy NER, TF-IDF
       co-occurrence. **Two halves are already built and the other two have no
       consumer**, which is why this is still open after a session that went
       looking for buildable work. Links and citations land through `P1-06`'s
@@ -1487,6 +1487,8 @@ deploy runbook whose first two commands could not work (`B-17`).
       named first. **2026-09-24:** still no consumer. The Map's areas (`P6-30`) and
       neighbourhood (`P6-33`) connect terms by embedding and by cited claims,
       which covers what co-occurrence was for. Consider closing it once those land
+      **2026-12-25: dropped.** Both landed (`P6-30`, `P6-33`), and co-occurrence still has no
+      reader. If `P5-03` needs it, that task names the consumer it was waiting for
 - [x] `P5-02` Gazetteer into `EntityRuler` at worker startup; acronym auto-harvest
       — `v0.63.0`. §5.6's "do not hand-write it — bootstrap it", built as two
       pure halves plus a pass. `compile_patterns` turns approved rows into
@@ -2139,7 +2141,7 @@ deploy runbook whose first two commands could not work (`B-17`).
 - [x] `B-269` **Search fell back to words while pages were embedded** (found by the
       end-to-end run, 2026-11-01) — the backfill's 256-passage requests held a reader's query
       past its timeout on a one-slot model server; the client now asks in slices of 16
-- [ ] `B-271` **Ask can find nothing when the vector arm falls under the floor** (found by the
+- [x] `B-271` (measured 2026-12-25; no change needed) **Ask can find nothing when the vector arm falls under the floor** (found by the
       2026-11-02 end-to-end run) — the synthesis panel asked "What does the corpus say about
       walking to transit stops?" and answered that the corpus held nothing, while Find returned
       five passages for "public transport walking". Two decisions meet: a question finds nothing
@@ -2150,6 +2152,11 @@ deploy runbook whose first two commands could not work (`B-17`).
       (held-out questions: count those with zero passages after the floor). If it does, the
       candidates are a rarity-weighted relaxation (the measured next step) or a floor that
       yields to the best few when nothing passes; measure either as `B-235` measured the floor
+      **2026-12-25, local corpus 86% embedded:** all 41 held-out questions have candidates over
+      the floor (best 0.64–0.76; 40 of 41 keep all 100), and the question above keeps 50 (best
+      0.64). The empty answer was the partly embedded corpus, not the floor. A count only: the
+      set is held out, so nothing was tuned on it. Script: `bge-m3` on the GPU machine, the
+      indexed half-precision distance, cleared non-junk passages, the top 100
 - [ ] `B-270` ⚑ human **How the worker reaches a model server on another machine** (from
       `B-251`) — the headline filter embeds in the worker, which the split layout keeps off
       `lan` because it fetches the open web, so there it falls back to vocabulary. Options:
