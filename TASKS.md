@@ -3106,6 +3106,13 @@ draft with citations and a coverage note arrives on the date. Mocks:
 - [ ] `B-279` **Briefs over MCP** — read a brief and its draft (`get_brief`, `list_briefs`);
       starting one from an assistant needs a decision first, since it steers the crawl.
 
+## Security pass (2026-12-25)
+
+- [x] `B-281` `v0.210.1` **Dependencies audited again; ruff's security rules on** — pip-audit,
+      npm audit; every advisory with a fixed release taken (pillow's has none yet). ruff `S`
+      in `make lint`, with each deliberate exception marked. See the handover, "Dependency
+      audit 2026-12-25"
+
 ## Backlog — unscheduled
 
 Things worth doing that don't belong to a phase yet.

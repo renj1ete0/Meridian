@@ -357,7 +357,7 @@ _WANTED_DOIS = text(
        AND NOT EXISTS (SELECT 1 FROM uploads u WHERE u.doi = w.doi AND u.status <> 'failed')
      ORDER BY w.cursor
      LIMIT :limit
-    """
+    """  # noqa: S608 -- NO_COPY is a module constant
 )
 
 

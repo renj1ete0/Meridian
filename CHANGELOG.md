@@ -91,6 +91,18 @@ design-only changes do not require a version bump, but may be listed under Unrel
   searching for more
 
 
+## [0.210.1] — 2026-12-25
+
+### Security
+
+- `B-281`: dependencies audited again (pip-audit, npm audit). filelock, lxml-html-clean,
+  soupsieve and transformers upgraded past their advisories; in the web toolchain vite,
+  cross-spawn, parse5 and semver, and minimatch held at 11 by an override. Nothing in the
+  browser bundle was affected; pillow's one advisory has no fixed release yet. ruff's
+  security rules (`S`) now run in `make lint`.
+
+**Deploy:** image only.
+
 ## [0.210.0] — 2026-12-13
 
 ### Added

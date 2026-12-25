@@ -188,7 +188,7 @@ def citing_tables() -> tuple[str, ...]:
 def _cited(chunk_ref: str) -> str:
     """SQL true when the chunk ``chunk_ref`` names is evidence for anything."""
     return " OR ".join(
-        f"EXISTS (SELECT 1 FROM {table} c WHERE {chunk_ref} = ANY(c.{CITATION_COLUMN}))"
+        f"EXISTS (SELECT 1 FROM {table} c WHERE {chunk_ref} = ANY(c.{CITATION_COLUMN}))"  # noqa: S608
         for table in citing_tables()
     )
 
@@ -209,7 +209,7 @@ async def cited_source_ids(sess: AsyncSession) -> set[int]:
     three, each naming a different subset of the citing tables.
     """
     rows = await sess.execute(
-        sql_text(f"SELECT DISTINCT k.source_id FROM chunks k WHERE {_cited('k.chunk_id')}")
+        sql_text(f"SELECT DISTINCT k.source_id FROM chunks k WHERE {_cited('k.chunk_id')}")  # noqa: S608
     )
     return {row[0] for row in rows}
 

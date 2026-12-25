@@ -141,7 +141,7 @@ class AgentCreate(CreateBase):
     provider: str = Field(min_length=1)
     model: str | None = None
     task_types: list[str] | None = None
-    token_scope: TokenScope = "read"
+    token_scope: TokenScope = "read"  # noqa: S105 -- a scope name, not a secret
     cost_tier: str | None = None
     quality_tier: QualityTier | None = None
     max_context: int | None = None

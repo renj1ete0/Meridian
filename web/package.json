@@ -1,7 +1,7 @@
 {
   "name": "meridian-web",
   "private": true,
-  "version": "0.210.0",
+  "version": "0.210.1",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -44,6 +44,7 @@
     "vitest": "^5.0.5"
   },
   "overrides": {
-    "qs": "^6.17.1"
+    "qs": "^6.17.1",
+    "minimatch": "^11.0.23"
   }
 }

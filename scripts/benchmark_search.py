@@ -95,7 +95,7 @@ async def _neighbours(
 def _nearest_sql(vector: Sequence[float], k: int, *, explain: bool = False):
     prefix = "EXPLAIN " if explain else ""
     return text(
-        prefix + "SELECT chunk_id FROM chunks WHERE embedding IS NOT NULL "
+        prefix + "SELECT chunk_id FROM chunks WHERE embedding IS NOT NULL "  # noqa: S608
         # The indexed expression (`B-136`, `meridian_core.vectorindex`); ordering by the plain
         # column would measure a full scan.
         "ORDER BY embedding::halfvec(1024) <=> CAST(:v AS halfvec(1024)) LIMIT :k"

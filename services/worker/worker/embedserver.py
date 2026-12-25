@@ -226,7 +226,10 @@ def create_app(embedder: object | None = None, reranker: object | None = None) -
 def main() -> None:
     """Entry point: ``python -m worker.embedserver``."""
     parser = argparse.ArgumentParser(description="Serve vectors from the corpus's own model.")
-    parser.add_argument("--host", default=os.environ.get("MERIDIAN_EMBEDDER_HOST", "0.0.0.0"))
+    # Every interface by default: the server exists to be reached from other machines, and
+    # MERIDIAN_EMBEDDER_TOKEN guards it (docs/reference/environment.md).
+    host = os.environ.get("MERIDIAN_EMBEDDER_HOST", "0.0.0.0")  # noqa: S104
+    parser.add_argument("--host", default=host)
     parser.add_argument(
         "--port", type=int, default=int(os.environ.get("MERIDIAN_EMBEDDER_PORT", "8100"))
     )

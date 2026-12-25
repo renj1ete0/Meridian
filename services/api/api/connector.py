@@ -46,7 +46,7 @@ from .requestlog import log_requests
 log = get_logger(__name__)
 
 PREFIX = "/connect/v1"
-TOKEN_ENV = "MERIDIAN_CONNECTOR_TOKEN"
+TOKEN_ENV = "MERIDIAN_CONNECTOR_TOKEN"  # noqa: S105 -- the variable's name, not its value
 
 #: Shorter than this and the token is treated as unset: a guessable token is no token.
 MIN_TOKEN_CHARS = 16

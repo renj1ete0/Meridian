@@ -15,7 +15,8 @@ from meridian_core.logging import get_logger
 
 log = get_logger(__name__)
 
-DEFAULT_PATH = "/tmp/meridian-worker.alive"
+#: Inside the worker's own container, where nothing else writes /tmp.
+DEFAULT_PATH = "/tmp/meridian-worker.alive"  # noqa: S108
 
 #: How old the heartbeat may be before the worker is considered wedged. Generous: one
 #: fetch can take a minute against a slow origin.

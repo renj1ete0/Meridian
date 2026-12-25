@@ -989,6 +989,31 @@ another branch, so every test that enters the API lifespan waited the full ten m
 at 43%. `MERIDIAN_SCHEMA_WAIT_S=0` is the way to run integration tests against a database
 that is not at your branch's head.
 
+### Dependency audit 2026-12-25
+
+`B-281`, the scan described in the 2026-11-01 audit, seven weeks on. **Python:** 34
+advisories in 5 packages, all
+outside Meridian's own code: filelock (30, under torch and huggingface-hub), lxml-html-clean
+(justext), soupsieve (beautifulsoup4, a major version: 3 to 4; markitdown and markdownify
+run unchanged), transformers (sentence-transformers; 5.27 adds `kernels`, Apache-2.0). pillow
+13.0.0 has one advisory with no fixed release yet; it stays, reachable only through
+markitdown opening a presentation. **Web:** nothing in what ships to the browser; in the
+toolchain, vite's dev server (critical, network-exposed RCE; the dev server is never run on a
+shared network here, but fixed anyway), cross-spawn (Windows only), parse5, semver, and the
+minimatch chain. minimatch is now held at 11 by an `overrides` entry: Stryker and
+eslint-plugin-tsdoc still ask for 10, and both call only `minimatch()` and `Minimatch`, which
+11 keeps. After: 0 and 0 apart from pillow.
+
+**The licence test reads the venv, not the lock.** `uv sync --all-extras` (needed for a full
+pip-audit) installs CUDA torch and the embedding stack, and `tests/unit/test_licences.py`
+then fails on twenty of them. Go back to `uv sync --all-packages`, as CI does, before running
+the suite. Audit from `uv export --all-extras`, which needs no install.
+
+**ruff `S` (bandit) is on.** The one-off scan found no injection: every SQL string built
+with an f-string takes its names from the models or a module constant. Those lines carry
+`# noqa: S608`; a noqa for a triple-quoted string goes after its closing quotes, never inside
+it, where it would become part of the SQL.
+
 ## 3. Traps that have already cost time
 
 ### Novelty-first ordering and a high-water mark cannot both be right
