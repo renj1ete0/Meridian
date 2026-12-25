@@ -94,7 +94,9 @@ and what is safe to filter on is the module's decision, not each caller's.
   with the topic still matches; a passage need not be about the topic when its document is.
   The passage test is an `EXISTS` by primary key: one index probe per candidate, no join that
   could multiply rows.
-- **Screened-only is off by default and on for anything feeding a model** (`P4-14`, §2.5). The
+- **Screened-only is off by default and on for anything feeding a model** (`P4-14`, §2.5).
+  `MODEL_READS` is that filter set for Ask and brief drafting; tests probe every trust state
+  that is not readable against Ask, drafting and synthesis's pull (`B-280`). The
   operator reading their own corpus should see quarantined material, since that is how a false
   positive is noticed; the MCP surface sets it, because what §11.8 protects is the path from a
   fetched page into a prompt. It means "only cleared", not "not quarantined": an `unscreened`

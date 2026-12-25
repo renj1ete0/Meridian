@@ -298,6 +298,11 @@ def on_sites(sites: Sequence[str]) -> ColumnElement[bool]:
     return or_(*(or_(host == k, host.endswith("." + k, autoescape=True)) for k in keys))
 
 
+#: The filters for a search whose passages go into a prompt: cleared only (`P4-14`, `B-280`).
+#: Ask and brief drafting pass it; the MCP tools build their own with the same flag.
+MODEL_READS = SearchFilters(cleared_only=True)
+
+
 def passage_conditions(filters: SearchFilters) -> list[ColumnElement[bool]]:
     """The search's own predicate over a chunk and its source, for counting or walking.
 

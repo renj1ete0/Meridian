@@ -51,17 +51,22 @@ def question(word: str) -> str:
     return f"Does the {word} scheme cut speeds?"
 
 
-async def passages(sess, word: str, n: int = 3, *, tier: str = "government") -> list[int]:
+async def passages(
+    sess, word: str, n: int = 3, *, tier: str = "government", trust: str = "cleared", said: str = ""
+) -> list[int]:
     ids = []
     for i in range(n):
         source, _ = await upsert_source(
-            sess, f"https://b{uuid.uuid4().hex[:8]}.test/{i}", checksum=f"sha256:{uuid.uuid4().hex}"
+            sess,
+            f"https://b{uuid.uuid4().hex[:8]}.test/{i}",
+            checksum=f"sha256:{uuid.uuid4().hex}",
+            trust_state=trust,
         )
         source.source_tier = tier
         await replace_chunks(
             sess,
             source.source_id,
-            [ChunkWrite(text=f"The {word} scheme cut speeds in trial {i}.", chunk_index=0)],
+            [ChunkWrite(text=f"The {word} scheme cut speeds in trial {i}. {said}", chunk_index=0)],
         )
         ids.append(source.source_id)
     await sess.flush()
@@ -201,6 +206,32 @@ async def test_drafting_ends_the_research_and_stores_a_checked_draft(sess, word,
         )
     )
     assert titles == [f"Brief ready: {question(word)}"]
+
+
+async def test_a_draft_is_written_from_screened_passages_only(sess, word, model) -> None:
+    """`B-280`, §11.8: drafting puts passages into a prompt, so it reads cleared only."""
+    from meridian_core.models.mixins import TRUST_STATE
+    from meridian_core.trust import READABLE_STATES
+
+    unread = [s for s in TRUST_STATE.enums if s not in READABLE_STATES]
+    assert unread, "every trust state is readable — this probe would be vacuous"
+    await passages(sess, word, 1, said="cleared-marker")
+    for state in unread:
+        await passages(sess, word, 2, trust=state, said=f"{state}-marker")
+    seen = model("It cut speeds [1].")
+    report = await begin(sess, word)
+
+    assert await briefs.draft(sess, report, embed=None, now=WEEK) == "done"
+
+    prompt = seen[0]["prompt"]
+    assert "cleared-marker" in prompt, "the cleared passage was not retrieved"
+    for state in unread:
+        assert f"{state}-marker" not in prompt, f"a {state} passage reached the drafting model"
+    cited = {c["source_id"] for c in report.citations if "source_id" in c}
+    readable = set(
+        await sess.scalars(select(Source.source_id).where(Source.trust_state.in_(READABLE_STATES)))
+    )
+    assert cited <= readable, "a citation names a source that was not cleared"
 
 
 async def test_a_model_that_is_away_leaves_the_brief_waiting_and_says_so_once(

@@ -44,15 +44,18 @@ async def sess(session_for):
     await s.rollback()
 
 
-async def passages(sess, word: str, n: int = 3) -> None:
+async def passages(sess, word: str, n: int = 3, *, trust: str = "cleared", said: str = "") -> None:
     for i in range(n):
         source, _ = await upsert_source(
-            sess, f"https://c{uuid.uuid4().hex[:8]}.test/{i}", checksum=f"sha256:{uuid.uuid4().hex}"
+            sess,
+            f"https://c{uuid.uuid4().hex[:8]}.test/{i}",
+            checksum=f"sha256:{uuid.uuid4().hex}",
+            trust_state=trust,
         )
         await replace_chunks(
             sess,
             source.source_id,
-            [ChunkWrite(text=f"The {word} scheme cut speeds in trial {i}.", chunk_index=0)],
+            [ChunkWrite(text=f"The {word} scheme cut speeds in trial {i}. {said}", chunk_index=0)],
         )
     await sess.flush()
 
@@ -101,6 +104,29 @@ async def test_a_question_is_answered_from_retrieved_passages_and_stored(sess, w
         )
     )
     assert [m.role for m in stored] == ["user", "assistant"]
+
+
+async def test_only_screened_passages_reach_the_model(sess, word, model) -> None:
+    """`B-280`, §11.8: Ask is a path from fetched pages into a prompt, so it reads cleared only.
+
+    Unscreened is not cleared: a page nobody has examined must not reach a model by default.
+    """
+    from meridian_core.models.mixins import TRUST_STATE
+    from meridian_core.trust import READABLE_STATES
+
+    unread = [s for s in TRUST_STATE.enums if s not in READABLE_STATES]
+    assert unread, "every trust state is readable — this probe would be vacuous"
+    await passages(sess, word, 1, said="cleared-marker")
+    for state in unread:
+        await passages(sess, word, 2, trust=state, said=f"{state}-marker")
+    seen = model()
+
+    await chat.ask_corpus(sess, f"What did the {word} scheme do?", now=NOW)
+
+    prompt = seen[0]["prompt"]
+    assert "cleared-marker" in prompt, "the cleared passage was not retrieved"
+    for state in unread:
+        assert f"{state}-marker" not in prompt, f"a {state} passage reached the model"
 
 
 async def test_a_follow_up_carries_the_conversation(sess, word, model) -> None:

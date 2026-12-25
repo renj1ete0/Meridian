@@ -304,7 +304,10 @@ async def work_past_the_mark(clean) -> AsyncIterator[None]:
     the run finds nothing to pull and finishes instead of deferring.
     """
     url = f"https://{uuid.uuid4().hex[:10]}.test/deferral"
-    source, _ = await upsert_source(clean, url, checksum=f"sha256:{uuid.uuid4().hex}")
+    # Cleared, or `pull` leaves it out and the run has nothing to defer on (`B-280`).
+    source, _ = await upsert_source(
+        clean, url, checksum=f"sha256:{uuid.uuid4().hex}", trust_state="cleared"
+    )
     await replace_chunks(clean, source.source_id, [ChunkWrite(text="A passage.", chunk_index=0)])
     await clean.commit()
 

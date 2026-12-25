@@ -3112,6 +3112,10 @@ draft with citations and a coverage note arrives on the date. Mocks:
       npm audit; every advisory with a fixed release taken (pillow's has none yet). ruff `S`
       in `make lint`, with each deliberate exception marked. See the handover, "Dependency
       audit 2026-12-25"
+- [x] `B-280` `v0.210.2` **Only screened passages reach a model** — found by the security
+      pass: Ask, brief drafting and synthesis's pull searched with Find's defaults, so
+      quarantined and unscreened pages went into prompts, though the docs said synthesis read
+      cleared only. All three now read `cleared`; a probe over every other trust state guards each
 
 ## Backlog — unscheduled
 

@@ -75,6 +75,7 @@ from meridian_core.runs import (
 )
 from meridian_core.schemaready import wait_before_start
 from meridian_core.stubs import not_stub
+from meridian_core.trust import READABLE_STATES
 from meridian_core.validation import ValidationError
 from meridian_core.writes import add_edge, tag_entity
 
@@ -296,8 +297,8 @@ async def _pull(
     """Choose the chunks this cycle reasons over (§6.3).
 
     Ordered by id past the mark; leaves out duplicates, superseded chunks (`P1-32`),
-    junk-tier sources (`P2-21`), stubs (`B-256`) and, when configured, passages not on a
-    topic (`B-63`).
+    junk-tier sources (`P2-21`), stubs (`B-256`), sources screening has not cleared
+    (`B-280`) and, when configured, passages not on a topic (`B-63`).
     See docs/features/synthesis.md#the-cycle. Takes `now` unused: every runner has one
     signature.
     """
@@ -317,6 +318,9 @@ async def _pull(
             # A paywalled page's visible part (`B-256`): an edge from it would cite
             # an article nobody read.
             not_stub(),
+            # Screened pages only (`P4-14`, `B-280`): this is a path into a prompt.
+            # See docs/features/source-quality.md#trust.
+            Source.trust_state.in_(READABLE_STATES),
         )
         .order_by(Chunk.chunk_id)
     )

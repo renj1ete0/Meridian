@@ -21,7 +21,9 @@ State is one row in `runs`: a crash at `tag` resumes at `tag`. At most one run i
 at a time (a unique partial index). A heartbeat tells a crashed run from a live one.
 
 - **pull** chooses the next batch past the high-water mark: cleared (screened) sources only,
-  known duplicates left out, ordered by chunk id. With `MERIDIAN_SYNTHESIS_ON_TOPIC_ONLY`, only
+  known duplicates left out, ordered by chunk id. (Until `B-280` the code did not apply the
+  screening part, which this line had always claimed. The mark only moves forward, so a page
+  still unscreened when the mark passes it is never synthesised, even if it is cleared later.) With `MERIDIAN_SYNTHESIS_ON_TOPIC_ONLY`, only
   passages labelled on a topic.
 - **extract** frames the batch, asks the model for entities and relations, parses the answer,
   resolves names to nodes and writes edges.

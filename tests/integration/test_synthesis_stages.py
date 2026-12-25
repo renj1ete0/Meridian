@@ -121,6 +121,8 @@ async def corpus(session_for, marker: str):
         checksum=f"sha256:{uuid.uuid4().hex}",
         source_tier="government",
         title="A report",
+        # Screening cleared it: synthesis reads nothing else (`B-280`).
+        trust_state="cleared",
     )
     await replace_chunks(
         sess,
@@ -752,6 +754,46 @@ async def test_a_junk_source_is_not_reasoned_over(corpus, monkeypatch) -> None:
     assert not set(junk_ids) & set(pulled)
 
 
+async def test_only_screened_sources_are_reasoned_over(corpus, monkeypatch) -> None:
+    """`B-280`, §11.8: pull hands passages to a model, so it reads cleared sources only.
+
+    Every other trust state, `unscreened` included, is left out: a page nobody examined is
+    not cleared. Each state's source comes after the good ones, where it would be pulled.
+    """
+    from meridian_core.models.mixins import TRUST_STATE
+    from meridian_core.trust import READABLE_STATES
+
+    sess, ids, marker = corpus
+    unread = [s for s in TRUST_STATE.enums if s not in READABLE_STATES]
+    assert unread, "every trust state is readable — this probe would be vacuous"
+    urls = [f"https://{marker}.test/{state}" for state in unread]
+    held: list[int] = []
+    for url, state in zip(urls, unread, strict=True):
+        source, _ = await upsert_source(
+            sess, url, checksum=f"sha256:{uuid.uuid4().hex}", trust_state=state
+        )
+        await replace_chunks(
+            sess, source.source_id, [ChunkWrite(text=f"{marker} {state}.", chunk_index=0)]
+        )
+        await sess.flush()
+        held += list(
+            await sess.scalars(select(Chunk.chunk_id).where(Chunk.source_id == source.source_id))
+        )
+    assert held and min(held) > ids[-1]
+    await sess.commit()
+
+    try:
+        _, _, batch = await drive(sess, ids, FakeModel(), monkeypatch, dry_run=True)
+    finally:
+        await sess.rollback()
+        await sess.execute(delete(Source).where(Source.url.in_(urls)))
+        await sess.commit()
+
+    pulled = [passage.chunk_id for passage in batch.passages]
+    assert pulled[: len(ids)] == ids, "the cleared passages were not pulled"
+    assert not set(held) & set(pulled), "a passage screening has not cleared was pulled"
+
+
 async def test_a_paywall_stub_is_not_reasoned_over(corpus, monkeypatch) -> None:
     """`B-256`: a stub holds a walled article's headline and teaser. An edge from it would
     cite an article nobody read. A stub whose mark is cleared (the article arrived) is
@@ -760,7 +802,9 @@ async def test_a_paywall_stub_is_not_reasoned_over(corpus, monkeypatch) -> None:
     urls = [f"https://{marker}.test/walled", f"https://{marker}.test/freed"]
     sources = []
     for url in urls:
-        source, _ = await upsert_source(sess, url, checksum=f"sha256:{uuid.uuid4().hex}")
+        source, _ = await upsert_source(
+            sess, url, checksum=f"sha256:{uuid.uuid4().hex}", trust_state="cleared"
+        )
         set_stub(source, {"reason": "paywall", "rule": "isAccessibleForFree", "from": "page"})
         await replace_chunks(
             sess, source.source_id, [ChunkWrite(text=f"{marker} headline.", chunk_index=0)]

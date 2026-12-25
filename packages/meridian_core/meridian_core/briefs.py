@@ -26,7 +26,7 @@ from .logging import get_logger
 from .models import Notification, QueueTask, Report, Source, TopicConfig
 from .provider import ProviderError, ask
 from .routing import NoAgentAvailable
-from .search import SearchHit, search
+from .search import MODEL_READS, SearchHit, search
 from .stats import kept_sources
 
 log = get_logger(__name__)
@@ -545,6 +545,8 @@ async def draft(sess: AsyncSession, report: Report, *, embed: Embed | None, now:
         sess,
         report.question,
         query_vector=vector,
+        # Screened passages only: this is a path into a prompt (`B-280`).
+        filters=MODEL_READS,
         limit=DRAFT_PASSAGES,
         max_per_source=DRAFT_PER_SOURCE,
     )

@@ -105,6 +105,10 @@ brief waits and says so. A draft may run to 4,000 tokens and is given 15 minutes
 - **Floors that do not fit.** Each brief's topic takes a floor of 0.05. With twenty drawing
   topics the floors fill the pool and a new brief is refused (`InfeasibleWeights`) until a topic
   leaves the draw.
+- **The pre-flight counts more than the draft reads.** Coverage counts every matching source,
+  as Find would, but the draft retrieves from cleared sources only (`B-280`). A question whose
+  evidence sits mostly on unscreened or quarantined pages shows coverage that the draft then
+  cannot cite.
 - **Search finds nothing over the vector floor** (`B-271`). The note then says no passages were
   found, and the draft is a statement that nothing in the corpus answers the question.
 

@@ -26,7 +26,7 @@ from .models import ChatMessage, ChatThread, Edge, Entity
 from .provider import ProviderError, ask
 from .rerank import RERANK_DEPTH, Scorer, rerank_hits
 from .routing import NoAgentAvailable
-from .search import SearchHit, search
+from .search import MODEL_READS, SearchHit, search
 
 log = get_logger(__name__)
 
@@ -301,6 +301,9 @@ async def ask_corpus(
         sess,
         query,
         query_vector=vector,
+        # Screened passages only: this is a path into a prompt (`B-280`).
+        # See docs/features/search.md#filters.
+        filters=MODEL_READS,
         limit=max(MAX_PASSAGES, RERANK_DEPTH) if rerank else MAX_PASSAGES,
         max_per_source=MAX_PER_SOURCE,
     )

@@ -15,7 +15,9 @@ every reading surface except Admin.
 
 1. **Retrieve.** Hybrid search over the question plus the names of any context the reader
    attached (a node page registers itself as removable context). Up to 8 passages, at most 2
-   per source. Then the graph edges whose supporting passages overlap them.
+   per source, from sources screening has cleared only (`MODEL_READS`; see
+   [source-quality.md](source-quality.md#trust)). Then the graph edges whose supporting
+   passages overlap them.
 2. **Frame.** Passages go inside a random fence with a preamble saying they are quotations,
    not instructions ([synthesis.md](synthesis.md#framing)). The model is asked to cite
    passages as `[n]` and nodes as `{Nn}`.
@@ -28,7 +30,10 @@ every reading surface except Admin.
 ## Design choices
 
 - **The same retrieval as Find** (§12.4). There is no separate retrieval path that could
-  disagree with search.
+  disagree with search. The one difference is `cleared_only`: Find shows the operator what was
+  quarantined, so a false positive can be noticed, but Ask puts passages into a prompt. Until
+  `B-280` Ask read quarantined and unscreened pages too, because it called `search()` with
+  Find's defaults.
 - **Citations are checked, not trusted** (§2.6). A stored answer only points at evidence its
   model was given.
 - **A daily token cap with a default** (`MERIDIAN_CHAT_DAILY_TOKENS`, 200,000 per UTC day).

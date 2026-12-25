@@ -91,6 +91,17 @@ design-only changes do not require a version bump, but may be listed under Unrel
   searching for more
 
 
+## [0.210.2] — 2026-12-25
+
+### Security
+
+- `B-280`: only passages screening has cleared reach a model. Ask, brief drafting and
+  synthesis's batch had used search's defaults, which admit quarantined and unscreened pages;
+  the MCP tools already did not. Find still shows the operator everything. See
+  docs/features/search.md#filters.
+
+**Deploy:** image only.
+
 ## [0.210.1] — 2026-12-25
 
 ### Security
