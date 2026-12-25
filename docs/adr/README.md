@@ -39,6 +39,7 @@ chosen.
 | [0026](0026-strata-for-local-synthesis.md) | Strata is the recommended local model for synthesis, held to the answer's schema | 2026-11-02 | Accepted |
 | [0027](0027-a-wrong-match-is-split-off-by-a-person.md) | A match graded wrong can be split off by a person, without moving its relations | 2026-11-07 | Accepted |
 | [0028](0028-a-brief-researches-a-question-until-a-date.md) | A brief researches a new question until a date, then drafts on a local model | 2026-12-13 | Accepted |
+| [0029](0029-briefs-are-read-over-mcp-by-the-operator-only.md) | Briefs are read over MCP by the operator's profile only, and started on the site only | 2026-12-25 | Accepted |
 
 ## Template
 

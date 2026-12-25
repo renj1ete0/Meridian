@@ -33,6 +33,7 @@ Meridian holds the corpus and its provenance; it generates nothing here.
 | `list_contested` | Claims sources disagree about, both sides kept |
 | `corpus_growth` | How the corpus grew, day by day, for 7 days, 30 days or all time, by topic |
 | `whats_new` | What is new since a time (or in the last N days), by topic and kind: newest sources with their best passage, and new links and tags with their citations; cleared material only ([whats-new.md](whats-new.md)) |
+| `list_briefs`, `get_brief` | The operator's briefs and a brief's draft, fenced, with the passages it cites; `operator` profile only ([briefs.md](briefs.md#over-mcp), ADR 0029) |
 
 Each site tool calls the function its page calls, so an assistant and the site cannot
 disagree; a test compares them. `search_chunks` embeds the query with the same service as

@@ -220,6 +220,9 @@ MINIMAL_ARGS = {
     "list_contested": {},
     "corpus_growth": {},
     "whats_new": {},
+    # The operator's briefs (`B-279`).
+    "list_briefs": {},
+    "get_brief": {"job_id": 1},
 }
 
 

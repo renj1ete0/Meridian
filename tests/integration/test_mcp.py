@@ -321,6 +321,8 @@ SITE_TOOLS = (
     "list_contested",
     "corpus_growth",
     "whats_new",
+    "list_briefs",
+    "get_brief",
 )
 
 

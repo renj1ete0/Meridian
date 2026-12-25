@@ -22,10 +22,10 @@ from pydantic import Field
 from sqlalchemy import select
 from sqlalchemy.exc import DBAPIError
 
-from meridian_core import areaview, graphview, neighbourhood, whatsnew
+from meridian_core import areaview, briefs, graphview, neighbourhood, whatsnew
 from meridian_core import route as routing
 from meridian_core.db import guest_configured, session_guest, session_ro
-from meridian_core.framing import STUB_NOTE, frame_passages
+from meridian_core.framing import STUB_NOTE, frame, frame_passages
 from meridian_core.logging import get_logger
 from meridian_core.models import Chunk, Source
 from meridian_core.readonly_query import DEFAULT_MAX_ROWS, QueryRefused
@@ -684,4 +684,71 @@ def build_mcp(
             )
         return found.model_dump(mode="json")
 
+    @tool()
+    async def list_briefs() -> dict[str, Any]:
+        """The operator's briefs: questions researched until a date, then drafted.
+
+        Open ones first, then newest. Each with its state, its date, and what its research
+        window has gathered, by kind of source. Read one with `get_brief`.
+        """
+        require_tool("list_briefs")
+        async with session_ro() as sess:
+            rows = [await _brief_body(sess, r) for r in await briefs.listing(sess)]
+        return {"briefs": rows, "returned": len(rows)}
+
+    @tool()
+    async def get_brief(job_id: int) -> dict[str, Any]:
+        """One brief, with its draft when it has one.
+
+        The draft was written by a model from the passages in `citations`. It is not
+        evidence: cite those passages, opened at their `url`, never the draft. `framed_draft`
+        is the same text fenced, to paste into a prompt.
+        """
+        require_tool("get_brief")
+        async with session_ro() as sess:
+            try:
+                report = await briefs.get(sess, job_id)
+            except LookupError:
+                return {"error": f"No brief {job_id}. list_briefs names them."}
+            # Read inside the session: a closed one has expired every attribute.
+            body = await _brief_body(sess, report)
+            draft, error, model = report.draft, report.error, report.model
+            citations, nodes = report.citations or [], report.nodes or []
+        if draft is None:
+            body["draft"] = None
+            body["note"] = "No draft yet: it is written on the brief's date" + (
+                f". {error}" if error else "."
+            )
+            return body
+        body.update(
+            draft=draft,
+            framed_draft=frame(draft),
+            citations=citations,
+            nodes=nodes,
+            note=DRAFT_NOTE.format(model=model or "a model"),
+        )
+        return body
+
     return mcp
+
+
+#: What travels with a draft, phrased for a model to act on (`B-279`).
+DRAFT_NOTE = (
+    "Drafted by {model} from the passages listed in `citations`. A draft is model output, "
+    "not a source: verify a claim against its cited passage before repeating it, and cite "
+    "the passage. The coverage note at the top says how thin the evidence was."
+)
+
+
+async def _brief_body(sess, report) -> dict[str, Any]:
+    """A brief as the tools return it: what it asks, where it stands, what it has found."""
+    return {
+        "job_id": report.job_id,
+        "question": report.question,
+        "topic": report.topic,
+        "status": report.status,
+        "research_until": report.research_until.isoformat() if report.research_until else None,
+        "created_at": report.created_at.isoformat() if report.created_at else None,
+        "completed_at": report.completed_at.isoformat() if report.completed_at else None,
+        "progress": await briefs.progress(sess, report),
+    }

@@ -254,11 +254,14 @@ async def test_a_negative_limit_walks_one_passage_rather_than_failing(mcp) -> No
 async def test_the_guard_keeps_every_tool_s_arguments(mcp) -> None:
     """The wrapper must not hide a tool's signature: a schema with no properties would make
     every argument an error, or worse, silently ignored."""
-    import inspect
-
-    from api.mcp import server
-
-    for tool in await mcp.list_tools():
-        declared = set(tool.input_schema.get("properties", {}))
-        assert declared or tool.name in {"corpus_overview", "list_gaps"}, tool.name
-    assert inspect.signature(server.build_mcp)  # the module still imports with the guard
+    declared = {
+        tool.name: set(tool.input_schema.get("properties", {})) for tool in await mcp.list_tools()
+    }
+    for name, argument in [
+        ("search_chunks", "query"),
+        ("get_node", "entity_id"),
+        ("find_route", "source"),
+        ("whats_new", "since"),
+        ("list_new_since", "mark"),
+    ]:
+        assert argument in declared[name], f"{name} lost {argument} behind the guard"

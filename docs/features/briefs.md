@@ -63,6 +63,15 @@ States: `researching` → `queued` → `done`, or `stopped`. A brief waiting for
 - **Ask** offers "Research further" on every answer, to someone who may steer. The bell's
   brief notifications lead to the brief.
 
+## Over MCP
+
+`list_briefs` and `get_brief` (`B-279`, [ADR 0029](../adr/0029-briefs-are-read-over-mcp-by-the-operator-only.md))
+read what the Briefs page shows. `get_brief` returns the draft as text and fenced
+(`framed_draft`), with the passages it cites and a note that the draft is model output, to be
+checked against those passages rather than cited. Only an `operator` token, or the loopback
+development mode, may call them. No tool starts, extends or stops a brief: steering stays on the
+site.
+
 ## Design choices
 
 - **A topic per brief, not boosts on existing topics.** The question may fall between topics,
@@ -114,7 +123,8 @@ brief waits and says so. A draft may run to 4,000 tokens and is given 15 minutes
 
 ## Tests
 
-`tests/unit/test_briefs.py` (names, searches, deadlines, coverage, the note, and drift between
+`tests/integration/test_mcp_briefs.py` (the tools: the draft fenced with its passages, the
+profile that reads them, refusals); `tests/unit/test_briefs.py` (names, searches, deadlines, coverage, the note, and drift between
 the dataclass, the DTOs and the `reports` columns); `tests/integration/test_briefs.py` (starting,
 progress, drafting with a model that answers, invents markers, is away, or has nothing to read;
 draft now, extend, stop; the API); `tests/unit/test_orchestrate.py` (drafting on every wake, and a

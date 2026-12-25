@@ -91,6 +91,18 @@ design-only changes do not require a version bump, but may be listed under Unrel
   searching for more
 
 
+## [0.211.0] — 2026-12-25
+
+### Added
+
+- `B-279`: briefs over MCP. `list_briefs` and `get_brief` read the operator's briefs and a
+  brief's draft, fenced, with the passages it cites and a note that a draft is model output
+  to check, not a source. `operator` profile only (ADR 0029); no tool starts or steers a
+  brief. Tokens carry the tools they were issued with: reissue an operator token for an
+  assistant to read briefs. See docs/features/briefs.md#over-mcp.
+
+**Deploy:** image only.
+
 ## [0.210.3] — 2026-12-25
 
 ### Fixed

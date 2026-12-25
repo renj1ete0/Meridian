@@ -43,13 +43,17 @@ READ_TOOLS: frozenset[str] = frozenset(
     }
 )
 
+#: The operator's own research, read back (`B-279`, ADR 0029): a brief's question says what
+#: they are looking into, and its draft can quote passages a narrowed grant could not search.
+BRIEF_TOOLS: frozenset[str] = frozenset({"list_briefs", "get_brief"})
+
 #: What each profile may call, defined in code (§3). `reader` is the default; `analyst`
-#: and `operator` add read-only SQL; no profile carries a write tool (§2.1). Held to the
-#: tools the MCP server defines by a drift test (`B-138`).
+#: and `operator` add read-only SQL; `operator` also reads briefs; no profile carries a write
+#: tool (§2.1). Held to the tools the MCP server defines by a drift test (`B-138`).
 PROFILE_TOOLS: dict[str, frozenset[str]] = {
     "reader": READ_TOOLS,
     "analyst": READ_TOOLS | {"run_readonly_query"},
-    "operator": READ_TOOLS | {"run_readonly_query"},
+    "operator": READ_TOOLS | {"run_readonly_query"} | BRIEF_TOOLS,
 }
 
 #: Source tiers, most to least authoritative, from `sources.SOURCE_TIER_RANK` so the two
@@ -61,6 +65,7 @@ TIER_ORDER: tuple[str, ...] = tuple(
 )
 
 __all__ = [
+    "BRIEF_TOOLS",
     "PROFILE_TOOLS",
     "READ_TOOLS",
     "TIER_ORDER",

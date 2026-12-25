@@ -3103,8 +3103,10 @@ draft with citations and a coverage note arrives on the date. Mocks:
 - [x] `B-278` `v0.210.0` (screenshotted against the mocks with a stubbed API; MCP tool not built, see `B-279`) **Brief screens** — a Briefs page in Explore (form, cards, the draft as in
       `ReportOutput`), Ask's "Research further" prefilling the form, Markdown export. Screenshot
       against the mocks. An MCP tool to start and read a brief after that.
-- [ ] `B-279` **Briefs over MCP** — read a brief and its draft (`get_brief`, `list_briefs`);
-      starting one from an assistant needs a decision first, since it steers the crawl.
+- [x] `B-279` `v0.211.0` **Briefs over MCP** — read a brief and its draft (`get_brief`, `list_briefs`);
+      `operator` profile only, the draft fenced with its passages (ADR 0029). Starting one from
+      an assistant stays out: steering stays on the site; a proposal the operator accepts is
+      the form to build if it is wanted.
 
 ## Security pass (2026-12-25)
 
