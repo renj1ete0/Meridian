@@ -355,9 +355,20 @@ async def _call_openai_compatible(
         raise ProviderError(f"{agent.agent_id}: {type(exc).__name__}") from exc
 
     try:
-        text = body["choices"][0]["message"]["content"] or ""
+        choice = body["choices"][0]
+        message = choice["message"]
+        text = message["content"] or ""
     except (KeyError, IndexError, TypeError) as exc:
         raise ProviderError(f"{agent.agent_id} returned a response with no message") from exc
+    if not text.strip():
+        # A reasoning model can spend the whole budget thinking and answer nothing; stored,
+        # that was a finished brief with no draft (`B-283`). Not an answer, so the caller's
+        # fallback or wait applies. See docs/features/synthesis.md#calling-a-model.
+        thought = bool((message.get("reasoning_content") or "").strip())
+        raise ProviderError(
+            f"{agent.agent_id} returned no answer (finish_reason {choice.get('finish_reason')})"
+            + ("; its reasoning used the whole token budget" if thought else "")
+        )
 
     usage = body.get("usage") or {}
     return text, int(usage.get("prompt_tokens") or 0), int(usage.get("completion_tokens") or 0)

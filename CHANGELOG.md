@@ -91,6 +91,17 @@ design-only changes do not require a version bump, but may be listed under Unrel
   searching for more
 
 
+## [0.211.1] — 2026-12-25
+
+### Fixed
+
+- `B-283`: a model that answers with empty text (a reasoning model that spent its token budget
+  thinking) is a failed call, not an answer: the next agent is tried, and a brief waits with
+  the reason instead of being stored as done with no draft. See
+  docs/features/synthesis.md#calling-a-model.
+
+**Deploy:** image only.
+
 ## [0.211.0] — 2026-12-25
 
 ### Added

@@ -299,6 +299,13 @@ a code change.
 - **Two shapes, not one client.** Local servers share the OpenAI-compatible protocol; Anthropic
   goes through its SDK, not a shim. The response is returned as text and a token count, never
   interpreted: framing goes in, validation comes out.
+- **An empty answer is a failure** (`B-283`). A reasoning model can spend its whole
+  `max_tokens` thinking and return `content: ""` with `finish_reason: length`. Found live with
+  a 27B model on the GPU machine drafting a brief: the empty text was stored as a finished
+  draft. The call raises `ProviderError` instead, saying whether reasoning used the budget, so
+  the chain moves on and a brief waits with the reason. It does not mark the machine down:
+  it answered. Drafting and Ask leave reasoning as the server sets it (only structured tasks
+  turn it off, `B-259`), so their budgets have to leave room for it.
 - **The reservation is pessimistic** (characters per token set low), since under-reserving makes
   the cap meaningless and over-reserving is released by `settle_tokens` moments later.
 - <a id="relay"></a>**The relay** (`P4-18`) stands in for an API key with an operator-attended

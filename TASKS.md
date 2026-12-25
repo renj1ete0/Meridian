@@ -3125,6 +3125,13 @@ draft with citations and a coverage note arrives on the date. Mocks:
       focus on a missing node, a gazetteer edit that collides. Now each is a 4xx or a refusal
       with a reason; afterwards 9,390 generated requests passed. How to rerun:
       docs/guides/testing.md, "Fuzzing the API"
+- [x] `B-283` `v0.211.1` **An empty model answer is a failure, not an answer** — found running
+      a brief draft live on the GPU machine: a reasoning model spent its 4,000 tokens thinking,
+      returned empty content, and the brief was stored done with no draft
+- [ ] `B-284` **Drafting's budget with a reasoning model** — Ask (1,200 tokens) and drafting
+      (4,000) leave reasoning on; the live run drafted once in 42 s and once ran out in 133 s
+      on the same question. Measure how much a local 27B model reasons on a draft prompt, then
+      either raise `DRAFT_MAX_TOKENS` or let `thinking: off` cover drafting too
 
 ## Backlog — unscheduled
 

@@ -603,6 +603,37 @@ async def test_the_call_waits_briefly_to_connect_and_long_for_the_answer(lan) ->
     assert limits["read"] == 600.0
 
 
+@pytest.mark.parametrize(
+    ("message", "says"),
+    [
+        ({"content": "", "reasoning_content": "We need to…"}, "reasoning used the whole"),
+        ({"content": None, "reasoning_content": "thinking"}, "reasoning used the whole"),
+        ({"content": "  \n "}, "no answer"),
+        ({"content": ""}, "finish_reason length"),
+    ],
+    ids=["reasoned to the limit", "null content", "whitespace", "empty"],
+)
+async def test_an_empty_answer_is_a_failure_not_an_answer(lan, message, says) -> None:
+    """`B-283`, found live: a reasoning model given 4,000 tokens spent them all thinking, and
+    the empty content was stored as a finished draft."""
+    import httpx
+
+    from meridian_core.provider import _call_openai_compatible, not_up
+
+    lan.state["handler"] = lambda r: httpx.Response(
+        200,
+        json={
+            "choices": [{"message": message, "finish_reason": "length"}],
+            "usage": {"prompt_tokens": 3, "completion_tokens": 10},
+        },
+    )
+    with pytest.raises(ProviderError, match=says):
+        await _call_openai_compatible(
+            local(health_url=None), prompt="p", system=None, max_tokens=10, timeout_s=60.0
+        )
+    assert await not_up(local(health_url=None)) is None, "an empty answer is not a machine away"
+
+
 async def test_a_call_that_cannot_connect_marks_the_model_down(lan) -> None:
     import httpx
 
