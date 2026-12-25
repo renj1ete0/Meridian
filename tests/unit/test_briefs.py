@@ -201,3 +201,20 @@ def test_the_note_is_quiet_about_what_is_fine():
 def test_the_draft_prompt_puts_the_note_before_the_fenced_passages():
     prompt = briefs.build_draft_prompt("q?", "NOTE", [hit(1)], [])
     assert prompt.index("NOTE") < prompt.index("[1]") < prompt.index("Question: q?")
+
+
+#: The most output tokens a local reasoning model used, measured on real prompts (`B-284`,
+#: docs/features/synthesis.md#calling-a-model). A budget under these returns an empty answer.
+MEASURED_WORST = {"drafting": 9_925, "chat": 2_269}
+
+
+def test_the_budgets_leave_room_for_a_model_that_reasons() -> None:
+    """At 4,000 tokens five drafts in six came back empty: the model was still thinking.
+
+    Half again over the worst seen, since one more passage or a harder question reasons longer.
+    """
+    from meridian_core import briefs, chat
+
+    budgets = {"drafting": briefs.DRAFT_MAX_TOKENS, "chat": chat.ANSWER_MAX_TOKENS}
+    for task, worst in MEASURED_WORST.items():
+        assert budgets[task] >= 1.5 * worst, f"{task}: {budgets[task]} leaves no room past {worst}"

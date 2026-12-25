@@ -91,6 +91,17 @@ design-only changes do not require a version bump, but may be listed under Unrel
   searching for more
 
 
+## [0.211.2] — 2026-12-25
+
+### Fixed
+
+- `B-284`: a brief's draft may run to 16,000 tokens and an Ask answer to 4,000 (were 4,000 and
+  1,200). A local reasoning model on real prompts used up to 9,925 and 2,269. At the old budgets
+  most drafts came back empty, which since `B-283` leaves the brief waiting. See
+  docs/features/synthesis.md#calling-a-model.
+
+**Deploy:** image only.
+
 ## [0.211.1] — 2026-12-25
 
 ### Fixed

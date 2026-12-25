@@ -60,8 +60,9 @@ COVERAGE_LIMIT = 200
 #: Passages the draft reads, and at most this many from one document.
 DRAFT_PASSAGES = 24
 DRAFT_PER_SOURCE = 2
-#: What a draft may run to, and how long a local model is given to write it.
-DRAFT_MAX_TOKENS = 4_000
+#: What a draft may run to, reasoning included, and how long a local model is given to write
+#: it. Measured on 24 passages, a local reasoning model used 2,690–9,925 tokens (`B-284`).
+DRAFT_MAX_TOKENS = 16_000
 DRAFT_TIMEOUT_S = 900.0
 
 #: The statuses in which a brief still has work to do.

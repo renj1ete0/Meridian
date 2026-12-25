@@ -1,6 +1,6 @@
 [project]
 name = "meridian"
-version = "0.211.1"
+version = "0.211.2"
 description = "Self-hosted autonomous research system"
 requires-python = ">=3.14"
 readme = "README.md"

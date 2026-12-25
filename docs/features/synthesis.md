@@ -306,6 +306,20 @@ a code change.
   the chain moves on and a brief waits with the reason. It does not mark the machine down:
   it answered. Drafting and Ask leave reasoning as the server sets it (only structured tasks
   turn it off, `B-259`), so their budgets have to leave room for it.
+- **The budgets, measured** (`B-284`, 2026-12-25). Strata (`strata-iq3_xxs`) on the GPU
+  machine, three real 24-passage draft prompts (about 9,000 tokens each) and Ask's 8-passage
+  prompt (about 3,000), each twice, reasoning left on and then turned off:
+
+  | | Output tokens, reasoning on | Seconds | Reasoning off: tokens | Seconds |
+  |---|---|---|---|---|
+  | Draft | 2,690–9,925 (median 7,495) | 34–118 | 327–824 | 8–13 |
+  | Ask | 419–2,269 | 7–28 | 80–408 | 3–6 |
+
+  At the old budgets (4,000 and 1,200), five drafts in six and two answers in six would have
+  come back empty. The budgets are now 16,000 and 4,000, half again over the worst seen, and
+  `tests/unit/test_briefs.py` holds them there. Reasoning off answers far faster at similar
+  length for Ask, and with drafts about a third shorter. Whether that costs quality is
+  unmeasured, so the agent's `thinking` setting still covers structured tasks only (`B-285`).
 - **The reservation is pessimistic** (characters per token set low), since under-reserving makes
   the cap meaningless and over-reserving is released by `settle_tokens` moments later.
 - <a id="relay"></a>**The relay** (`P4-18`) stands in for an API key with an operator-attended

@@ -41,9 +41,10 @@ MAX_PER_SOURCE = 2
 MAX_NODES = 12
 #: Earlier turns of the thread included, so a follow-up has its antecedent.
 HISTORY_TURNS = 3
-#: What an answer may run to, and how long to wait for it. A local model on a
-#: small board is slow; a reader will wait a minute, not ten.
-ANSWER_MAX_TOKENS = 1_200
+#: What an answer may run to, reasoning included, and how long to wait for it. A local
+#: reasoning model used up to 2,269 tokens on Ask's prompt (`B-284`); at 1,200 a third of
+#: its answers came back empty. See docs/features/synthesis.md#calling-a-model.
+ANSWER_MAX_TOKENS = 4_000
 ANSWER_TIMEOUT_S = 120.0
 #: A question's length, in characters.
 MIN_QUESTION = 3

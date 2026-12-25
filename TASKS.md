@@ -3137,10 +3137,16 @@ draft with citations and a coverage note arrives on the date. Mocks:
 - [x] `B-283` `v0.211.1` **An empty model answer is a failure, not an answer** — found running
       a brief draft live on the GPU machine: a reasoning model spent its 4,000 tokens thinking,
       returned empty content, and the brief was stored done with no draft
-- [ ] `B-284` **Drafting's budget with a reasoning model** — Ask (1,200 tokens) and drafting
+- [x] `B-284` `v0.211.2` (measured on Strata: draft 2,690–9,925 tokens, Ask 419–2,269; budgets now
+      16,000 and 4,000; docs/features/synthesis.md#calling-a-model) **Drafting's budget with a reasoning model** — Ask (1,200 tokens) and drafting
       (4,000) leave reasoning on; the live run drafted once in 42 s and once ran out in 133 s
       on the same question. Measure how much a local 27B model reasons on a draft prompt, then
       either raise `DRAFT_MAX_TOKENS` or let `thinking: off` cover drafting too
+- [ ] `B-285` **Reasoning off for Ask and drafting?** — measured in `B-284`: with reasoning off,
+      Strata answers Ask in 3–6 s instead of 7–28 s at similar length, and drafts in 8–13 s
+      instead of 34–118 s, about a third shorter. Read paired drafts on the same passages
+      (claims supported by their cited passage, what each leaves out), then decide whether an
+      agent's `thinking: off` should cover prose tasks too, or a separate setting
 
 ## Backlog — unscheduled
 

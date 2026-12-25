@@ -97,7 +97,7 @@ site.
 
 Drafting goes through the `drafting` task type. An agent must declare it: in Admin → Agents,
 add `drafting` to the local model's row (Strata, ADR 0026), or to a hosted row. With none, a due
-brief waits and says so. A draft may run to 4,000 tokens and is given 15 minutes.
+brief waits and says so. A draft may run to 16,000 tokens, reasoning included, and is given 15 minutes (`B-284`).
 
 ## Operating it
 
