@@ -93,6 +93,30 @@ are counted as "several places"; strong groups come first.
 development stack's throwaway values, inline in the workflow. First green run 2026-10-10. Failing
 test names are written as one annotation, readable through the public API without a token.
 
+## Fuzzing the API (`B-282`)
+
+[Schemathesis](https://schemathesis.readthedocs.io/) generates requests from the OpenAPI
+schema and reports any 500. Not in CI: it writes through every admin route, so it runs
+against a copy of the dev database and never the live one.
+
+```bash
+# A copy, so fuzzed writes land nowhere that matters (no connections to meridian allowed).
+docker exec meridian-dev-postgres-1 psql -U meridian -d postgres \
+  -c "CREATE DATABASE meridian_fuzz TEMPLATE meridian"
+# The API on the copy: every PG_*_URL ending in /meridian_fuzz instead of /meridian.
+set -a; . ./.env.dev; set +a
+for v in PG_RW_URL PG_RO_URL PG_GUEST_URL PG_MIGRATION_URL; do export $v=${!v%/meridian}/meridian_fuzz; done
+MERIDIAN_SCHEMA_WAIT_S=0 nice uv run uvicorn api.main:app --port 21190 &
+nice uvx schemathesis run http://127.0.0.1:21190/openapi.json -c not_a_server_error -n 100 -w 2
+# Afterwards
+docker exec meridian-dev-postgres-1 psql -U meridian -d postgres -c "DROP DATABASE meridian_fuzz"
+```
+
+The first run (2026-12-25) found 22 operations with a 500, in five kinds; each kind has a
+regression test. Afterwards, 9,390 generated requests and none failed. The other checks
+(`status_code_conformance`, `response_schema_conformance`) mostly report 404 and 409
+responses the OpenAPI schema does not declare: worth tidying, but not bugs.
+
 ## Still to do
 
 - Raise the coverage floors only after mutation scores say the covered code is actually checked.

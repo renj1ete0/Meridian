@@ -3116,6 +3116,13 @@ draft with citations and a coverage note arrives on the date. Mocks:
       pass: Ask, brief drafting and synthesis's pull searched with Find's defaults, so
       quarantined and unscreened pages went into prompts, though the docs said synthesis read
       cleared only. All three now read `cleared`; a probe over every other trust state guards each
+- [x] `B-282` `v0.210.3` **Fuzzing the API and the MCP tools** — Schemathesis over every route
+      (on a copy of the dev database), and every MCP tool argument given hostile values.
+      22 routes and 7 tools answered client mistakes with a 500 or "error executing tool": ids
+      past int64, NUL bytes, explicit nulls for NOT NULL columns, an unvalidated enum filter, a
+      focus on a missing node, a gazetteer edit that collides. Now each is a 4xx or a refusal
+      with a reason; afterwards 9,390 generated requests passed. How to rerun:
+      docs/guides/testing.md, "Fuzzing the API"
 
 ## Backlog — unscheduled
 

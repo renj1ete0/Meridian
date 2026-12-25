@@ -17,6 +17,7 @@ from collections.abc import AsyncIterator
 from typing import Annotated
 
 from fastapi import Depends, HTTPException, Request
+from pydantic import BaseModel
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from meridian_core.db import session, session_ro
@@ -145,3 +146,25 @@ CanEditBudget = Annotated[Caller, Depends(require("budget.edit"))]
 CanEditModels = Annotated[Caller, Depends(require("models.edit"))]
 CanEditSettings = Annotated[Caller, Depends(require("settings.edit"))]
 CanManageAccess = Annotated[Caller, Depends(require("access.manage"))]
+
+
+def changes_for(edit: BaseModel, model: type) -> dict[str, object]:
+    """The fields a partial edit sets, refusing an explicit null for a NOT NULL column.
+
+    An omitted key keeps the value and ``null`` clears it. A column that cannot be cleared
+    is refused with a 422, read from the model's own nullability, instead of becoming an
+    IntegrityError and a 500 at commit (`B-282`).
+    """
+    changes = edit.model_dump(exclude_unset=True)
+    columns = model.__table__.columns
+    stuck = sorted(
+        name
+        for name, value in changes.items()
+        if value is None and name in columns and not columns[name].nullable
+    )
+    if stuck:
+        raise HTTPException(
+            status_code=422,
+            detail=f"{', '.join(stuck)} cannot be null; leave the key out to keep its value.",
+        )
+    return changes

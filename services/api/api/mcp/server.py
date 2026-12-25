@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import dataclasses
 import datetime as dt
+import functools
 from typing import Annotated, Any
 
 from mcp.server.auth.middleware.auth_context import get_access_token
@@ -19,6 +20,7 @@ from mcp.server.mcpserver import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
 from pydantic import Field
 from sqlalchemy import select
+from sqlalchemy.exc import DBAPIError
 
 from meridian_core import areaview, graphview, neighbourhood, whatsnew
 from meridian_core import route as routing
@@ -38,6 +40,7 @@ from meridian_core.stubs import is_stub
 from meridian_core.whatsnew import MAX_FINDINGS, MAX_PER_TOPIC, MAX_WINDOW
 
 from ..auth import require_tool, sees_notes
+from ..refusals import refused_input
 from ..search_service import embed_query, reranker
 
 log = get_logger(__name__)
@@ -131,6 +134,32 @@ def _cite(chunk: Any) -> dict[str, Any]:
     }
 
 
+def _refusing(register):
+    """``mcp.tool``, with input the database refuses answered as a refusal (`B-282`).
+
+    Without it an id past int64 or a NUL byte in a query reaches the client as "error
+    executing tool", which reads as the server being broken rather than the call being wrong.
+    """
+
+    def decorator_factory(*args: Any, **kwargs: Any):
+        def decorator(fn):
+            @functools.wraps(fn)
+            async def guarded(*a: Any, **kw: Any):
+                try:
+                    return await fn(*a, **kw)
+                except DBAPIError as exc:
+                    reason = refused_input(exc)
+                    if reason is None:
+                        raise
+                    raise ToolError(reason) from exc
+
+            return register(*args, **kwargs)(guarded)
+
+        return decorator
+
+    return decorator_factory
+
+
 def build_mcp(
     *,
     version: str = "",
@@ -154,7 +183,9 @@ def build_mcp(
         auth=auth,
     )
 
-    @mcp.tool()
+    tool = _refusing(mcp.tool)
+
+    @tool()
     async def search_chunks(
         query: Annotated[
             str, Field(description="Words or a whole question; matched on wording and meaning.")
@@ -269,7 +300,7 @@ def build_mcp(
             "framed": frame_passages(hits, detailed=True),
         }
 
-    @mcp.tool()
+    @tool()
     async def get_source_metadata(source_id: int) -> dict[str, Any]:
         """Everything recorded about one source, for citing it properly."""
         require_tool("get_source_metadata")
@@ -302,7 +333,7 @@ def build_mcp(
 
     # §6.3's mark and §11.1a's entry point. A tool's docstring is its description, written
     # for the assistant, so the spec is cited here and not there (`B-239`).
-    @mcp.tool()
+    @tool()
     async def list_new_since(mark: int = 0, limit: int = 50) -> dict[str, Any]:
         """Passages added since a high-water mark, oldest first.
 
@@ -329,7 +360,7 @@ def build_mcp(
                         *readable_passage_conditions(),
                     )
                     .order_by(Chunk.chunk_id)
-                    .limit(min(limit, 200))
+                    .limit(max(1, min(limit, 200)))
                 )
             ).all()
 
@@ -360,7 +391,7 @@ def build_mcp(
         }
 
     # §12.5's "absence is visible", as the first thing an agent can check (`B-239`).
-    @mcp.tool()
+    @tool()
     async def corpus_overview() -> dict[str, Any]:
         """How much evidence exists at all, before you ask it anything.
 
@@ -383,7 +414,7 @@ def build_mcp(
     # a tool that always fails costs a model a turn to discover.
     if guest_configured():
 
-        @mcp.tool()
+        @tool()
         async def run_readonly_query(query: str, limit: int = DEFAULT_MAX_ROWS) -> dict[str, Any]:
             """Run one read-only SQL SELECT against the corpus and the graph.
 
@@ -435,7 +466,7 @@ def build_mcp(
     # tool calls the function its page calls, so the two cannot disagree.
     # ----------------------------------------------------------------------
 
-    @mcp.tool()
+    @tool()
     async def find_nodes(query: str, limit: int = 10) -> dict[str, Any]:
         """Knowledge-graph nodes whose name or alias matches, to get an `entity_id`."""
         require_tool("find_nodes")
@@ -445,7 +476,7 @@ def build_mcp(
             )
         return found.model_dump(mode="json")
 
-    @mcp.tool()
+    @tool()
     async def get_node(entity_id: int, neighbours: int = 30) -> dict[str, Any]:
         """One node: its attributes, evidence and contested pairs, and its neighbours.
 
@@ -469,7 +500,7 @@ def build_mcp(
             "neighbourhood": around.model_dump(mode="json"),
         }
 
-    @mcp.tool()
+    @tool()
     async def find_route(source: str, target: str, max_depth: int = 4) -> dict[str, Any]:
         """How two subjects connect: each a node id or a free-text term.
 
@@ -481,6 +512,8 @@ def build_mcp(
 
         def end(value: str) -> routing.Endpoint:
             value = value.strip()
+            if not value:
+                raise ToolError("source and target each need a node id or a term.")
             return (
                 routing.Endpoint(entity_id=int(value))
                 if value.isdigit()
@@ -510,7 +543,7 @@ def build_mcp(
             )
         return body
 
-    @mcp.tool()
+    @tool()
     async def term_neighbourhood(term: str) -> dict[str, Any]:
         """What passages state a link to (inner ring) and what only reads alike (outer ring)."""
         require_tool("term_neighbourhood")
@@ -518,7 +551,7 @@ def build_mcp(
             found = await neighbourhood.neighbourhood(sess, term.strip(), embed=embed_query)
         return found.model_dump(mode="json")
 
-    @mcp.tool()
+    @tool()
     async def list_areas(parent_id: int | None = None) -> dict[str, Any]:
         """One level of the corpus map: the regions, or the children of `parent_id`.
 
@@ -533,7 +566,7 @@ def build_mcp(
                 return {"error": str(missing)}
         return found.model_dump(mode="json")
 
-    @mcp.tool()
+    @tool()
     async def get_area(area_id: int) -> dict[str, Any]:
         """One map area: its stats, distinctive terms and most typical passages."""
         require_tool("get_area")
@@ -544,7 +577,7 @@ def build_mcp(
                 return {"error": str(missing)}
         return found.model_dump(mode="json")
 
-    @mcp.tool()
+    @tool()
     async def list_gaps() -> dict[str, Any]:
         """What the corpus cannot answer yet, most severe first, each with its reason."""
         require_tool("list_gaps")
@@ -553,7 +586,7 @@ def build_mcp(
         found = await KEPT_GAPS.get(compute_gaps)
         return found.model_dump(mode="json")
 
-    @mcp.tool()
+    @tool()
     async def list_contested(limit: int = 20) -> dict[str, Any]:
         """Claims sources disagree about. Both sides are kept; neither is resolved."""
         require_tool("list_contested")
@@ -569,7 +602,7 @@ def build_mcp(
             )
         return body
 
-    @mcp.tool()
+    @tool()
     async def corpus_growth(range: str = "30d", topic: list[str] | None = None) -> dict[str, Any]:  # noqa: A002
         """How the corpus grew, day by day: pages per topic, passages, sites, the graph, the map.
 
@@ -585,7 +618,7 @@ def build_mcp(
         found = await KEPT_GROWTH.get((range, topics), lambda: compute_growth(range, topics))
         return found.model_dump(mode="json")
 
-    @mcp.tool()
+    @tool()
     async def whats_new(
         since: Annotated[
             dt.datetime | None,

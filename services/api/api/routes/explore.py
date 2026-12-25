@@ -64,7 +64,7 @@ from meridian_core.schemas.chat import (
     ChatThreadsRead,
 )
 from meridian_core.schemas.corpusmap import CorpusMapRead
-from meridian_core.schemas.enums import DocKind, SourceTier
+from meridian_core.schemas.enums import DocKind, NotificationType, SourceTier
 from meridian_core.schemas.graph import EntityRead
 from meridian_core.schemas.runs import NotificationItemRead
 from meridian_core.schemas.search import (
@@ -821,7 +821,7 @@ async def _settled(sess: AsyncSession, rows: list[Notification]) -> dict[int, st
 async def explore_notifications(
     sess: ReadSession,
     notification_type: Annotated[
-        list[str] | None, Query(description="Filter by type. Repeat the key.")
+        list[NotificationType] | None, Query(description="Filter by type. Repeat the key.")
     ] = None,
     limit: Annotated[int, Query(ge=1, le=200)] = 50,
 ) -> NotificationsRead:

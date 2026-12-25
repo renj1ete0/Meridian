@@ -29,6 +29,7 @@ from meridian_core.logging import get_logger
 from meridian_core.models import (
     Agent,
     BudgetConfig,
+    Entity,
     FetchPolicy,
     GazetteerTerm,
     QueueTask,
@@ -36,6 +37,7 @@ from meridian_core.models import (
     SavedView,
     Source,
     SteeringLog,
+    TopicConfig,
 )
 from meridian_core.models.source import DOC_KIND
 from meridian_core.policy import (
@@ -125,6 +127,7 @@ from ..deps import (
     CanViewAdmin,
     CanWriteWork,
     WriteSession,
+    changes_for,
 )
 from ..search_service import embed_query, reranker
 
@@ -318,7 +321,7 @@ async def edit_term(
     An explicit `null` clears a field; an omitted key leaves it alone (`exclude_unset`).
     """
     term = await _term(sess, term_id)
-    changes = edit.model_dump(exclude_unset=True)
+    changes = changes_for(edit, GazetteerTerm)
 
     if "aliases" in changes:
         # Blank aliases produce no pattern and cannot be told apart in a UI from
@@ -329,6 +332,26 @@ async def edit_term(
     for field, value in changes.items():
         setattr(term, field, value)
 
+    # The constraint's own rule: NULLs are distinct, so a term with no jurisdiction never clashes.
+    with sess.no_autoflush:  # the edit must not reach the database before it is checked
+        clash = (
+            None
+            if term.jurisdiction is None
+            else await sess.scalar(
+                select(GazetteerTerm.term_id).where(
+                    GazetteerTerm.canonical == term.canonical,
+                    GazetteerTerm.jurisdiction == term.jurisdiction,
+                    GazetteerTerm.entity_type == term.entity_type,
+                    GazetteerTerm.term_id != term.term_id,
+                )
+            )
+        )
+    if clash is not None:
+        await sess.rollback()
+        raise HTTPException(
+            status_code=409,
+            detail=f"Term {clash} already has this name, jurisdiction and type; edit that one.",
+        )
     return await _decided(sess, term)
 
 
@@ -396,7 +419,7 @@ async def _steer(sess, topic: str, edit: TopicEdit) -> list[str]:
     weight. See docs/features/api-and-access.md#admin-routes.
     """
     now = _now()
-    changes = edit.model_dump(exclude_unset=True)
+    changes = changes_for(edit, TopicConfig)
     reason = changes.pop("reason", None) or f"changed through admin: {sorted(changes)}"
     kwargs = {"actor": ACTOR, "reason": reason, "now": now}
 
@@ -645,7 +668,7 @@ async def edit_fetch_policy(
             ),
         )
 
-    changes = edit.model_dump(exclude_unset=True)
+    changes = changes_for(edit, FetchPolicy)
     if edit.settings is not None:
         rejected = sorted(set(edit.settings) - EDITABLE)
         if rejected:
@@ -746,6 +769,7 @@ async def create_view(body: SavedViewCreate, _: CanWriteWork, sess: WriteSession
     search view's against `SearchFilters` (`B-193`).
     """
     _validated_filters(body.filters, node=body.focus_entity_id is not None)
+    await _focus_exists(sess, body.focus_entity_id)
 
     if await sess.scalar(select(SavedView).where(SavedView.name == body.name)):
         raise HTTPException(
@@ -765,6 +789,12 @@ async def create_view(body: SavedViewCreate, _: CanWriteWork, sess: WriteSession
     await sess.refresh(view)
     log.info("view saved", extra={"view_id": view.view_id})
     return SavedViewRead.model_validate(view)
+
+
+async def _focus_exists(sess, entity_id: int | None) -> None:
+    """A 404 for a focus that is not a node, rather than a foreign-key 500 (`B-282`)."""
+    if entity_id is not None and await sess.get(Entity, entity_id) is None:
+        raise HTTPException(status_code=404, detail=f"No node {entity_id} to focus on.")
 
 
 def _validated_filters(filters: dict, *, node: bool) -> None:
@@ -807,10 +837,12 @@ async def edit_view(
     if view is None:
         raise HTTPException(status_code=404, detail=f"No saved view {view_id}.")
 
-    changes = edit.model_dump(exclude_unset=True)
+    changes = changes_for(edit, SavedView)
     if "filters" in changes and changes["filters"] is not None:
         focus = changes.get("focus_entity_id", view.focus_entity_id)
         _validated_filters(changes["filters"], node=focus is not None)
+    if changes.get("focus_entity_id") is not None:
+        await _focus_exists(sess, changes["focus_entity_id"])
     if "name" in changes:
         clash = await sess.scalar(
             select(SavedView).where(SavedView.name == changes["name"], SavedView.view_id != view_id)
@@ -1094,7 +1126,7 @@ async def set_budget(edit: BudgetEdit, _: CanEditBudget, sess: WriteSession) -> 
     A partial `PUT` on the singleton: omitted fields are kept, an explicit `null`
     clears a cap (and stops runs). The row is created on first write.
     """
-    changes = edit.model_dump(exclude_unset=True)
+    changes = changes_for(edit, BudgetConfig)
     if not changes:
         raise HTTPException(status_code=422, detail="No fields to change.")
 

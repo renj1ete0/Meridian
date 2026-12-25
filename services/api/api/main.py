@@ -17,6 +17,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from mcp.server.auth.settings import AuthSettings
 from mcp.server.transport_security import TransportSecuritySettings
+from sqlalchemy.exc import DBAPIError
 
 from meridian_core.db import check_connection, dispose_engines
 from meridian_core.logging import configure_logging, get_logger
@@ -24,6 +25,7 @@ from meridian_core.schemaready import wait_for_schema
 
 from .access import AccessSettings, AccessVerifier, access_middleware
 from .mcp.server import build_mcp
+from .refusals import refused_input
 from .requestlog import log_requests
 from .routes import (
     admin,
@@ -211,6 +213,15 @@ def create_app() -> FastAPI:
             status_code=422,
             content={"detail": "; ".join(parts) or "invalid request", "errors": errors},
         )
+
+    @app.exception_handler(DBAPIError)
+    async def input_only_postgres_refused(request: Request, exc: DBAPIError):
+        """A 422 for input the database cannot hold; anything else stays a 500 (`B-282`)."""
+        reason = refused_input(exc)
+        if reason is None:
+            raise exc
+        log.info("input refused by the database", extra={"path": request.url.path})
+        return JSONResponse(status_code=422, content={"detail": reason})
 
     @app.get("/health", tags=["ops"])
     async def health() -> dict[str, object]:

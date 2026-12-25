@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import datetime as dt
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 
 class SavedViewRead(BaseModel):
@@ -18,6 +18,13 @@ class SavedViewRead(BaseModel):
     note: str | None
     last_opened_at: dt.datetime | None
     created_at: dt.datetime
+
+    @field_validator("filters", mode="before")
+    @classmethod
+    def _no_filters(cls, value: object) -> object:
+        """A JSON ``null`` stored before edits refused it reads as no filters (`B-282`)."""
+        return {} if value is None else value
+
     #: Sources new since the view was last opened that match it (`P6-43`), up to
     #: `watch.COUNT_CAP` + 1; None where nothing was counted — the view asks no
     #: words or topic, or the response is one that does not count.

@@ -91,6 +91,21 @@ design-only changes do not require a version bump, but may be listed under Unrel
   searching for more
 
 
+## [0.210.3] — 2026-12-25
+
+### Fixed
+
+- `B-282`: what fuzzing the API and the MCP tools found. Client mistakes that only Postgres
+  noticed are now refused with a reason instead of a 500 or "error executing tool": an id or
+  count past its integer width and a NUL byte in text (422, or a tool refusal); an explicit
+  `null` for a field that cannot be empty, on every partial edit (422); a notification filter
+  that is not a type (422); a saved view focused on a node that does not exist (404); a
+  gazetteer edit that would duplicate another term (409); an empty end for `find_route`, and a
+  negative `limit` for `list_new_since`. A saved view stored with JSON `null` filters lists as
+  having none. See docs/guides/testing.md#fuzzing-the-api-b-282.
+
+**Deploy:** image only.
+
 ## [0.210.2] — 2026-12-25
 
 ### Security

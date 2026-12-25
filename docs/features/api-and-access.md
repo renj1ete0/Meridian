@@ -299,6 +299,14 @@ manage access. A restart writes a new code. Setting `MERIDIAN_OWNER_EMAILS` ends
 ## Failure modes and traps
 
 - `uv run pytest` without `.env.dev` exported fails API tests on `PG_RO_URL is not set`.
+- **Input only Postgres refuses** (`B-282`). Validation passes an integer past int64 (or a
+  smaller column's width) and a NUL byte in text; the driver then refuses them. The app turns
+  exactly those two into a 422 (`api.main.refused_input`) and leaves every other database
+  error a 500, so a server bug is never reported as the client's mistake.
+- **Partial edits go through `deps.changes_for`.** An omitted key keeps a value and `null`
+  clears it, except for a NOT NULL column, where `null` is a 422 read from the model's own
+  nullability. A JSONB column stores JSON `null` past NOT NULL, so this is the only guard
+  for one. A probe fails if a route reads `model_dump(exclude_unset=True)` itself.
 - The production API has no route to the internet. Anything it calls (an embedding service,
   a model server) must be on `internal` or reachable on `lan` with an nft rule.
 
@@ -306,4 +314,5 @@ manage access. A restart writes a new code. Setting `MERIDIAN_OWNER_EMAILS` ends
 
 `tests/integration/test_explore_api.py`, `test_admin*.py`, `test_guest_role.py`,
 `test_annotations.py`, `test_duplicates.py`, `test_display_settings.py`, `test_growth_api.py`;
-`tests/unit/test_access.py`, `test_api_cache.py`.
+`tests/unit/test_access.py`, `test_api_cache.py`; what fuzzing found:
+`tests/integration/test_api_input_refusals.py`, `tests/unit/test_refused_input.py`.

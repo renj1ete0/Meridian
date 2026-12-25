@@ -1,6 +1,6 @@
 [project]
 name = "meridian-core"
-version = "0.210.2"
+version = "0.210.3"
 description = "Shared models, schemas, and database access for Meridian services"
 requires-python = ">=3.14"
 license = "MIT"

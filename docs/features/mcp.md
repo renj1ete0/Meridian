@@ -266,9 +266,19 @@ why every query is logged, successful or not.
 - **The session is passed in**, a guest session the caller owns, so a test cannot accidentally
   run on a privileged one.
 
+### Input only the database refuses
+
+Every tool is registered through `_refusing(mcp.tool)` (`B-282`). An id past int64 or a NUL byte
+in a query passes argument validation and the driver refuses it. A client then saw only "error
+executing tool", which reads as the server being broken. The guard turns exactly those two into
+a `ToolError` with the reason (`api.refusals.refused_input`); any other database error is still
+unexpected. Found by giving every argument of every tool hostile values (huge and negative
+integers, NUL, empty and 20,000-character strings, 5,000-item lists).
+
 ## Tests
 
 `tests/integration/test_mcp.py`, `test_mcp_auth.py`, `test_tokens.py`, `test_grants.py`,
 `test_guest_role.py`, `test_readonly_query.py`, `test_admin_tokens.py` (the screen's API:
 the secret returned once and only its hash stored, never-expiring tokens flagged, revoke, and
-holder names refused). Web: `web/tests/admin-access.test.tsx`.
+holder names refused), `test_api_input_refusals.py` (what fuzzing found). Web:
+`web/tests/admin-access.test.tsx`.
