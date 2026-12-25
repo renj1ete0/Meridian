@@ -2031,6 +2031,14 @@ deploy runbook whose first two commands could not work (`B-17`).
       designed) and stayed paused, so embedding speed is now what limits the whole pipeline.
       The model manager keeps the embedder and reranker together on the 6700 XT by design;
       measure `bge-m3` alone on the 3090 to tell the card from the setup
+      **2026-12-25, re-measured with nothing else asking:** embedding has recovered, 1/16/64
+      passages in 0.1/1.3/4.1 s (about 15 a second, 5,000 tokens a second). Reranking has not:
+      1, 5, 10 and 30 real passages take 1.1, 4.2, 8.1 and 23 s, linear at 0.8 s a passage
+      (about 430 tokens a second), and 30 passages cut to 200 characters still take 5.8 s.
+      One slot or a small batch would not cost a single 330-token pair 1.1 s. That rate points
+      at the reranker running on the CPU, or not offloaded to the card. **Operator side:** check
+      `bge-reranker-v2-m3`'s GPU offload (`-ngl`) and device on the GPU machine, then re-measure
+      with `POST /v1/rerank` and 30 passages, which should then take about 2 s
 - [x] `B-261` **One command to deploy** (operator, 2026-11-01) — first boot was five commands
       (`up postgres`, `datadirs`, migrate, seed, `up`). `datadirs` and a new `setup` one-shot
       run on every `up`, and the database services wait for `setup`; tested on a fresh data
