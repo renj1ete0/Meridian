@@ -1016,6 +1016,25 @@ it, where it would become part of the SQL.
 
 ## 3. Traps that have already cost time
 
+### The dev database is all unscreened, so Ask and drafting find nothing there
+
+Since `B-280`, Ask, brief drafting and synthesis read `cleared` sources only. The dev
+database's sources were written by tests and a dev crawl that never ran screening, so every
+one is `unscreened`. Asked anything there, Ask answers that no passages were provided. That is
+correct, not a regression. A live check needs cleared passages: in a copy of the database,
+mark the ones it uses cleared (`upsert_source(..., trust_state="cleared")`), never the dev
+database itself. Without an embedder, search matches on words only and needs every word of
+the question in one passage. A question phrased unlike the passages finds nothing for that
+reason as well (`B-271`).
+
+### Models on the GPU machine (2026-12-25)
+
+`qwen3.8-27b-q4_k_m` answers Ask in about 15 s warm and drafts in 40 s to over two minutes,
+depending on how long it reasons. `qwen3.8-27b-dflash2-q4_k_m` is listed but fails to load:
+the engine exits, and the log is in the serving layer's `state/logs` on that machine. Ask it
+for a model first with a one-line request, since a cold load can outlast Ask's timeout.
+
+
 ### Novelty-first ordering and a high-water mark cannot both be right
 
 §11.9 says that when a day's chunks exceed the token budget, the run should

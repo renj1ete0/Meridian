@@ -16,10 +16,19 @@ something went wrong.
 - Tasks marked **⚑ human** need a judgment call and should not be delegated to an agent.
 - Add new tasks freely; don't renumber existing ones.
 
-**`v0.210.0`. Phases 0–3 are built; phase 1's checkpoint is not.** 6984 backend tests
+**`v0.211.1`. Phases 0–3 are built; phase 1's checkpoint is not.** 7043 backend tests
 against a real Postgres, 1412 frontend.
 
 ## Resume here (written 2026-09-26, end of session)
+
+> **2026-12-25 — `v0.210.1`–`v0.211.1`, a security pass and briefs over MCP.** Dependencies
+> audited and patched, ruff's security rules in lint (`B-281`); only screened passages reach
+> a model: Ask, drafting and synthesis's pull had read quarantined pages (`B-280`); the API
+> and the MCP tools fuzzed, every 500 found refused in words (`B-282`); `list_briefs` and
+> `get_brief` for the operator (`B-279`, ADR 0029); an empty model answer is a failure
+> (`B-283`, found running Ask and a draft live on the GPU machine). **Resume with:** `B-284`
+> (drafting's token budget with a reasoning model); the operator's `B-275` look at the brief
+> screens. An operator token must be reissued to carry the brief tools.
 
 > **2026-12-13 — `v0.208.1`–`v0.210.0`, pushed, CI green.** Built: Gaps judges a stale topic by
 > each tier's half-life (`P7-06`); briefs, a question researched until a date then drafted, end
