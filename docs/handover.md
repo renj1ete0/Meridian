@@ -1034,6 +1034,22 @@ depending on how long it reasons. `qwen3.8-27b-dflash2-q4_k_m` is listed but fai
 the engine exits, and the log is in the serving layer's `state/logs` on that machine. Ask it
 for a model first with a one-line request, since a cold load can outlast Ask's timeout.
 
+Later the same day, with Strata (`strata-iq3_xxs`, the model ADR 0026 recommends):
+
+- **Reasoning is long on prose tasks.** A 24-passage draft used up to 9,925 output tokens and
+  two minutes; Ask used up to 2,269. Budgets below that return empty content, which `B-283`
+  turns into a failed call. See docs/features/synthesis.md#calling-a-model before lowering
+  `DRAFT_MAX_TOKENS` or `ANSWER_MAX_TOKENS`.
+- **Rerankers are the slow part, not embedders.** bge-m3 embeds about 15 passages a second and
+  Qwen3-Embedding-4B about 5, but both rerankers run about ten times slower than their
+  embedders (0.8 s and 8.6 s a passage), and a 30-passage request to the Qwen3 reranker reset
+  the connection. Suspect the reranker's offload or batch settings on that machine (`B-260`)
+  before blaming the model.
+- **Concurrency buys nothing.** Four parallel embedding requests ran no faster than one, so
+  a long embedding job is sized by tokens a second, not by connections.
+- **The model manager swaps models.** Loading the Qwen3 4B pair unloaded Strata; the first
+  call after a swap waits for the load.
+
 
 ### Novelty-first ordering and a high-water mark cannot both be right
 

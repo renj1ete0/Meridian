@@ -16,10 +16,23 @@ something went wrong.
 - Tasks marked **⚑ human** need a judgment call and should not be delegated to an agent.
 - Add new tasks freely; don't renumber existing ones.
 
-**`v0.211.1`. Phases 0–3 are built; phase 1's checkpoint is not.** 7043 backend tests
+**`v0.211.2`. Phases 0–3 are built; phase 1's checkpoint is not.** 7044 backend tests
 against a real Postgres, 1412 frontend.
 
 ## Resume here (written 2026-09-26, end of session)
+
+> **2026-12-25 (evening) — `v0.211.2` and measurements on the GPU machine, pushed.** Drafting
+> and Ask budgets measured on Strata with reasoning on, then raised to 16,000 and 4,000
+> (`B-284`). Ask and a brief draft then ran end to end on Strata, citing cleared passages only,
+> and the planted injection never got through. Closed by measurement, no code change: the
+> vector floor (`B-271`, every held-out question keeps candidates on the embedded corpus) and
+> a stronger embedder (`B-232`, Qwen3-Embedding-4B at 1024 ties bge-m3; no re-embed).
+> `P5-01` dropped. `B-260`: embedding has recovered; reranking still runs at about 0.8 s a
+> passage. **Resume with:** the operator checks the rerankers' offload and batch size on the
+> GPU machine (`B-260`, `B-246`: Qwen3-Reranker-4B is served there but takes 8.6 s a passage
+> and resets on 30), then re-time it and grade it through the server. Then `B-285` (reasoning
+> off for prose: read paired drafts) and `B-275`. Remind: the one-off passes, the deploy, and
+> `B-163`/`B-205` waiting for a paid model.
 
 > **2026-12-25 — `v0.210.1`–`v0.211.1`, a security pass and briefs over MCP.** Dependencies
 > audited and patched, ruff's security rules in lint (`B-281`); only screened passages reach
